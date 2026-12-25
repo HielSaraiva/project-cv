@@ -45,7 +45,7 @@ export const stories: Record<Locale, Story> = {
         kicker: 'Primeiro projeto em equipe · Java e libGDX',
         summary: 'Um exercício de programação orientada a objetos virou meu primeiro jogo em equipe.',
         paragraphs: [
-          'Um inimigo já conseguia disparar, mas eu queria que a bala seguisse a nave. Passei um bom tempo pensando até perceber que podia recalcular a direção de tempos em tempos, usando Pitágoras para obter a distância e normalizar o vetor.',
+          'Eu queria que o disparo de um inimigo acompanhasse a nave. Pensei em Pitágoras para entender a distância entre eles. Na implementação, usei as diferenças de posição nos eixos X e Y a cada atualização para ajustar a trajetória do tiro.',
           'Uma ideia de geometria mudou o jeito de jogar. O projeto foi desenvolvido com Roberta Alanis e João Marcelo Pimenta. Entre minhas contribuições, implementei a mecânica de perseguição.',
         ],
         href: repositories.jogo,
@@ -108,7 +108,7 @@ export const stories: Record<Locale, Story> = {
         kicker: 'First team project · Java and libGDX',
         summary: 'An object-oriented programming assignment became my first game built with a team.',
         paragraphs: [
-          'An enemy could already fire, but I wanted the shot to follow the player’s ship. After thinking it through, I realized I could recalculate the direction at intervals, using the Pythagorean theorem to find the distance and normalize the vector.',
+          'I wanted an enemy’s shot to follow the player’s ship. Thinking about the Pythagorean theorem helped me reason about the distance between them. In the game, I used the horizontal and vertical position differences on each update to adjust the shot’s path.',
           'A geometry problem changed how the game played. I built the project with Roberta Alanis and João Marcelo Pimenta. The homing projectile was one of my contributions.',
         ],
         href: repositories.jogo,
