@@ -16,11 +16,11 @@ O site terá português e inglês, alternância de idioma e a mesma história e 
 
 ## Estado do projeto
 
-Este repositório está em preparação. A aplicação, as ilustrações e as demonstrações ainda serão implementadas. Os arquivos pessoais precisam ser recebidos e revisados; a trilha já gerada ainda precisa ser recuperada e validada. Não há versão de produção publicada por este repositório.
+A primeira versão apresenta cinco capítulos em português e inglês, com três experiências locais: um projétil que acompanha a nave, uma bancada ChronoAir e um fluxo de doação do ReSource. A ilustração da oficina é conceitual. Fotos, vídeos pessoais e trilha ficam para uma revisão posterior.
 
 O formulário de contato e o domínio próprio ficam fora da primeira versão. As demonstrações serão simulações locais identificadas, sem conexão aos ambientes de produção dos projetos apresentados.
 
-## Arquitetura planejada
+## Arquitetura
 
 | Parte | Tecnologia e responsabilidade |
 | --- | --- |
@@ -39,9 +39,24 @@ O projeto segue [GitFlow e Conventional Commits](docs/gitflow.md). As instruçõ
 
 `main` representa produção e `develop` concentra a integração. Trabalho novo usa `feature/*`; estabilização usa `release/*`; correções urgentes usam `hotfix/*`. Publicações são identificadas por tags `vX.Y.Z` associadas à `main`, após validação.
 
-A automação de produção depende de aplicação compilável, VPS preparada e configuração de acesso no GitHub. Criar uma tag no bootstrap não substitui esses requisitos. Credenciais pertencem a GitHub Actions Secrets e ao servidor, nunca ao código.
+A infraestrutura e o ambiente `production` do GitHub Actions estão configurados. A publicação exige uma tag anotada de versão na ponta da `main` e o build das duas rotas. Credenciais pertencem a GitHub Actions Secrets e ao servidor.
 
-Comandos de instalação, desenvolvimento, build e testes serão documentados quando a base da aplicação estiver disponível. A publicação final deve verificar PT/EN, celular, teclado, movimento reduzido, mídias, HTTPS e retorno à versão anterior.
+Use Node.js 22.23.4 ou posterior. Para abrir a prévia local, execute:
+
+```sh
+npm ci
+npm run dev
+```
+
+Abra `http://localhost:4321/pt/` ou `http://localhost:4321/en/`. Para rodar as verificações da CI:
+
+```sh
+npm run check
+npm test
+npm run build
+```
+
+O build estático fica em `dist/`. Antes da primeira publicação, verifique PT/EN, celular, teclado, movimento reduzido, mídias, HTTPS e retorno à versão anterior.
 
 ## Projetos apresentados
 

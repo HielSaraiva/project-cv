@@ -1,0 +1,11 @@
+---
+import StoryPage from '../../components/StoryPage.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'pt' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang === 'en' ? 'en' : 'pt';
+---
+
+<StoryPage lang={lang} />

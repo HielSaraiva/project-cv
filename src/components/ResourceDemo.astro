@@ -1,0 +1,165 @@
+---
+import type { Locale } from '../content/story';
+import { createDonationState } from '../lib/donation';
+import { resourceCopy } from './resource-presentation';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const copy = resourceCopy[lang];
+const initial = createDonationState();
+---
+
+<resource-experiment class="donation" data-lang={lang} aria-labelledby="donation-heading">
+  <div class="donation-heading">
+    <div>
+      <h3 id="donation-heading">{copy.title}</h3>
+      <p>{copy.intro}</p>
+    </div>
+    <span class="simulation-indicator">{copy.simulation}</span>
+  </div>
+
+  <div class="inventory">
+    <div class="inventory-cells" aria-hidden="true">
+      {Array.from({ length: initial.totalUnits }, () => <span data-unit="available"></span>)}
+    </div>
+    <dl class="inventory-totals">
+      <div><dt>{copy.available}</dt><dd data-total="available">{initial.availableUnits}</dd></div>
+      <div><dt>{copy.reserved}</dt><dd data-total="reserved">0</dd></div>
+      <div><dt>{copy.received}</dt><dd data-total="received">0</dd></div>
+    </dl>
+  </div>
+
+  <ol class="donation-steps">
+    {copy.steps.map((step, i) => <li data-step={i}>{step}</li>)}
+  </ol>
+  <p class="donation-status" role="status">{copy.idle}</p>
+
+  <form class="donation-controls">
+    <label class="donation-quantity">
+      {copy.quantity}
+      <input name="quantity" type="number" min="1" max={initial.availableUnits} step="1" value="3" required disabled />
+    </label>
+    <div class="donation-actions">
+      <button class="bench-button bench-primary" type="submit" data-action="propose" disabled>{copy.propose}</button>
+      <button class="bench-button bench-primary" type="button" data-action="accept" hidden>{copy.accept}</button>
+      <button class="bench-button bench-primary" type="button" data-action="send" hidden>{copy.send}</button>
+      <button class="bench-button bench-primary" type="button" data-action="receive" hidden>{copy.receive}</button>
+      <button class="bench-button" type="button" data-action="expire" hidden>{copy.expire}</button>
+      <button class="bench-button bench-quiet" type="button" data-action="reset" hidden>{copy.reset}</button>
+    </div>
+  </form>
+
+  <noscript><p class="donation-status">{copy.noScript}</p></noscript>
+</resource-experiment>
+
+<script>
+  import { createDonationState, dispatchDonation } from '../lib/donation';
+  import { resourceCopy } from './resource-presentation';
+
+  for (const demo of document.querySelectorAll<HTMLElement>('resource-experiment')) {
+    const lang = demo.dataset.lang === 'en' ? 'en' : 'pt';
+    const copy = resourceCopy[lang];
+    const form = demo.querySelector('form');
+    const quantity = demo.querySelector<HTMLInputElement>('[name="quantity"]');
+    const live = demo.querySelector<HTMLElement>('[role="status"]');
+    if (!form || !quantity || !live) continue;
+
+    const quantityLabel = quantity.closest('label');
+    const units = [...demo.querySelectorAll<HTMLElement>('[data-unit]')];
+    const steps = [...demo.querySelectorAll<HTMLElement>('[data-step]')];
+    const buttons = [...demo.querySelectorAll<HTMLButtonElement>('[data-action]')];
+    let state = createDonationState();
+
+    function render(moveFocus = false) {
+      const request = state.requests[0];
+      const status = request?.status;
+      const stage = ['proposed', 'accepted', 'sent', 'received'].indexOf(status ?? '');
+      const primary = { proposed: 'accept', accepted: 'send', sent: 'receive', received: 'reset', expired: 'reset' }[status ?? 'expired'];
+      const visibleActions = status ? [primary, 'reset'] : ['propose'];
+      if (status === 'proposed' || status === 'accepted') visibleActions.push('expire');
+
+      for (const button of buttons) {
+        button.hidden = !visibleActions.includes(button.dataset.action ?? '');
+        button.disabled = button.hidden;
+      }
+      quantity!.disabled = Boolean(status);
+      if (quantityLabel) quantityLabel.hidden = Boolean(status);
+      if (moveFocus) {
+        const target = status ? buttons.find((button) => button.dataset.action === primary) : quantity;
+        target?.focus({ preventScroll: true });
+      }
+
+      const counts = { available: state.availableUnits, reserved: state.reservedUnits, received: state.donatedUnits };
+      for (const [key, value] of Object.entries(counts)) {
+        const element = demo.querySelector<HTMLElement>(`[data-total="${key}"]`);
+        if (element) element.textContent = String(value);
+      }
+      units.forEach((unit, i) => {
+        unit.dataset.unit = i < counts.received ? 'received' : i < counts.received + counts.reserved ? 'reserved' : 'available';
+      });
+      steps.forEach((step, i) => {
+        step.toggleAttribute('data-reached', i <= stage);
+        if (i === stage) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+      live!.textContent = status === 'received' ? copy.done : status ? copy[status] : copy.idle;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (state.requests.length || !quantity.checkValidity()) return;
+      state = dispatchDonation(state, { type: 'propose', quantity: quantity.valueAsNumber });
+      render(true);
+    });
+
+    for (const button of buttons) {
+      const action = button.dataset.action;
+      if (action === 'propose') continue;
+      button.addEventListener('click', () => {
+        const request = state.requests[0];
+        if (action === 'reset') state = dispatchDonation(state, { type: 'reset' });
+        else if (request && (action === 'accept' || action === 'send' || action === 'receive' || action === 'expire')) {
+          state = dispatchDonation(state, { type: action, id: request.id });
+        }
+        render(true);
+      });
+    }
+
+    render();
+  }
+</script>
+
+<style>
+  .donation {
+    display: block;
+    margin-top: clamp(2rem, 5vw, 4rem);
+    padding: clamp(1.1rem, 3.5vw, 2.4rem);
+    border: 1px solid #53665e;
+    border-radius: .9rem;
+    background: #142326;
+  }
+  .donation-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .8rem 2rem; }
+  .donation-heading h3 { font-size: clamp(1.45rem, 3vw, 2rem); }
+  .donation-heading p { margin-top: .55rem; color: var(--mist); max-width: 50ch; }
+  .inventory { margin: 1.5rem 0 1.15rem; }
+  .inventory-cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .28rem; }
+  .inventory-cells span { min-height: 1.4rem; border: 1px solid #6a867d; background: #242f30; border-radius: .16rem; }
+  .inventory-cells [data-unit="reserved"] { background: repeating-linear-gradient(130deg, #8e6838 0 4px, #e9bf82 4px 7px); }
+  .inventory-cells [data-unit="received"] { background: var(--signal); }
+  .inventory-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .8rem 0 0; }
+  .inventory-totals div { color: var(--mist); }
+  .inventory-totals dt { font-size: .88rem; }
+  .inventory-totals dd { margin: 0; font-weight: 700; color: var(--paper); font-variant-numeric: tabular-nums; }
+  .donation-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; padding: 0; margin: 0; }
+  .donation-steps li { border-top: 2px solid #53665e; padding-top: .35rem; color: var(--mist); font-size: .9rem; }
+  .donation-steps [data-reached] { border-color: var(--signal); }
+  .donation-steps [aria-current] { color: var(--paper); font-weight: 700; }
+  .donation-status { color: var(--mist); margin-top: .85rem; }
+  .donation-controls { margin-top: .9rem; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+  .donation-quantity { display: grid; gap: .3rem; font-size: .9rem; }
+  .donation-quantity input { width: 6rem; min-height: 44px; font: inherit; color: var(--paper); border: 1px solid #728882; border-radius: .35rem; background: var(--deep); padding: .35rem .55rem; }
+  .donation-quantity input:focus-visible { outline: .16rem solid var(--signal); outline-offset: .2rem; }
+  .donation-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  [hidden] { display: none; }
+  @media (max-width: 475px) { .donation-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
