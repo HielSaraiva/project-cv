@@ -16,7 +16,7 @@ O site terá português e inglês, alternância de idioma e a mesma história e 
 
 ## Estado do projeto
 
-O piloto apresenta os capítulos em português e inglês e uma demonstração interativa do ChronoAir. A ilustração da oficina é conceitual. Fotos, vídeos, trilha e as demais demonstrações serão incorporados nas próximas fases. O piloto é uma prévia para revisão.
+A primeira versão apresenta cinco capítulos em português e inglês, com três experiências locais: um projétil que acompanha a nave, uma bancada ChronoAir e um fluxo de doação do ReSource. A ilustração da oficina é conceitual. Fotos, vídeos pessoais e trilha ficam para uma revisão posterior.
 
 O formulário de contato e o domínio próprio ficam fora da primeira versão. As demonstrações serão simulações locais identificadas, sem conexão aos ambientes de produção dos projetos apresentados.
 
