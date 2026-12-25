@@ -97,7 +97,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
     )}
     {photos.length > 0 && (
       <dialog class="archive-lightbox" aria-labelledby={`lightbox-${chapterId}`}>
-        <button type="button" class="archive-close" autofocus>{labels.close}</button>
+        <button type="button" class="archive-close" aria-label={labels.close} autofocus><span aria-hidden="true">×</span></button>
         <figure>
           <img class="archive-lightbox-image" alt="" />
           <figcaption id={`lightbox-${chapterId}`}></figcaption>
@@ -236,7 +236,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
   }
 
   .archive-lightbox::backdrop { background: rgb(8 15 18 / 84%); }
-  .archive-close { display: flex; width: fit-content; margin: 0 0 .75rem auto; }
+  .archive-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0 0 .75rem auto; font: 600 1.65rem/1 var(--sans); }
   .archive-lightbox figure { display: grid; justify-items: center; gap: .65rem; }
 
   .archive-lightbox-image {
