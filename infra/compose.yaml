@@ -1,0 +1,16 @@
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /var/www/project-cv:/var/www/project-cv:ro
+      - /var/www/acme:/var/www/acme:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      # Start with http.conf, then switch this file to https.conf after issuance.
+      - ./nginx/active.conf:/etc/nginx/conf.d/default.conf:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
