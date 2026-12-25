@@ -13,7 +13,7 @@ const copy = pt
   ? {
       simulation: 'Simulação local',
       title: 'Bancada ChronoAir',
-      description: 'Três comandos manuais ou agendados chegam juntos. Siga o percurso de um comando por vez. No ChronoAir, os workers do Celery podem processar tarefas em paralelo.',
+      description: 'Três comandos agendados chegam juntos. A bancada mostra um por vez; no sistema, o Celery pode processá-los em paralelo. Os ajustes manuais são publicados pelo Django diretamente via MQTT.',
       enqueue: 'Enviar 3 comandos',
       advance: 'Avançar etapa',
       reset: 'Reiniciar bancada',
@@ -33,7 +33,7 @@ const copy = pt
   : {
       simulation: 'Local simulation',
       title: 'ChronoAir workbench',
-      description: 'Three manual or scheduled commands arrive together. Follow one command at a time. In ChronoAir, Celery workers can process tasks in parallel.',
+      description: 'Three scheduled commands arrive together. This demo shows one at a time; Celery can process them in parallel in the real system. Django publishes manual changes directly over MQTT.',
       enqueue: 'Send 3 commands',
       advance: 'Advance step',
       reset: 'Reset workbench',
