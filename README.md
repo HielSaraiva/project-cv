@@ -58,6 +58,16 @@ npm run build
 
 O build estático fica em `dist/`. Antes da primeira publicação, verifique PT/EN, celular, teclado, movimento reduzido, mídias, HTTPS e retorno à versão anterior.
 
+O deploy envia apenas o conteúdo estático de `dist/` para `/var/www/project-cv/releases/sha-<commit>`. A promoção troca atomicamente o link `current`, servido pelo Nginx no Docker; não há processo Node.js em produção. O pipeline confere as rotas PT/EN por HTTPS e restaura a versão anterior se a verificação falhar.
+
+Para consultar o estado da VPS pelo terminal SSH, execute:
+
+```sh
+sudo /usr/local/bin/diagnosis.sh
+```
+
+O script de diagnóstico está versionado em [scripts/diagnosis.sh](scripts/diagnosis.sh). Ele consulta recursos, serviços, versão ativa, respostas HTTPS e validade do certificado, sem alterar a configuração. A instalação no servidor usa permissão `755`. Seu resumo não substitui a verificação externa de acesso público ou o teste de renovação do certificado.
+
 ## Projetos apresentados
 
 - [Jogo em Java/libGDX](https://github.com/HielSaraiva/project-supernintendo-style-game)
