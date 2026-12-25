@@ -50,7 +50,7 @@ O fluxo é **feature → PR para develop → release → PR para main → tag de
 
 Um commit comum na `main` deve ser validado; a publicação de produção é solicitada pela tag `vX.Y.Z` no commit aprovado da `main`. A tag deve ser anotada, por exemplo `v0.1.0`, e apontar exatamente para o commit atual da `main`. Não crie tags para commits de feature ou PR ainda não integrados.
 
-A automação deve verificar que a tag anotada aponta exatamente para o topo da `main`, executar o build e as verificações e publicar somente o artefato correspondente à revisão identificada. O destino usa a instância dedicada, com Nginx e HTTPS pelo IP público.
+A automação deve verificar que a tag anotada aponta exatamente para o topo da `main`, executar o build e as verificações e publicar somente o artefato correspondente à revisão identificada. O destino usa a instância dedicada, com Nginx e HTTPS em `hiel.dev`, mantendo acesso HTTPS pelo IP público.
 
 Antes da primeira release, é necessário ter:
 
@@ -68,7 +68,7 @@ Não crie a primeira tag de produção enquanto esses requisitos estiverem pende
 | Tipo | Nome | Conteúdo |
 | --- | --- | --- |
 | Variable | `VPS_HOST` | IP público da instância dedicada |
-| Variable | `DEPLOY_ROOT` | Diretório de releases; padrão `/var/www/project-cv` |
+| Variable | `DEPLOY_ROOT` | Diretório de releases; padrão `/projects/project-cv` |
 | Secret | `VPS_USER` | Usuário de deploy sem privilégios administrativos |
 | Secret | `VPS_SSH_KEY` | Chave privada dedicada ao deploy |
 | Secret | `VPS_SSH_KNOWN_HOSTS` | Chave pública do host SSH previamente verificada |

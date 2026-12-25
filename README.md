@@ -18,7 +18,7 @@ O site terá português e inglês, alternância de idioma e a mesma história e 
 
 A primeira versão apresenta cinco capítulos em português e inglês, com três experiências locais: um projétil que acompanha a nave, uma bancada ChronoAir e um fluxo de doação do ReSource. A ilustração da oficina é conceitual. Uma trilha instrumental original gerada com Sound acompanha a leitura. O navegador pode exigir uma primeira interação para liberar a reprodução, e o controle de som no cabeçalho guarda a preferência do visitante. Fotos e vídeos pessoais ficam para uma revisão posterior.
 
-O formulário de contato e o domínio próprio ficam fora da primeira versão. As demonstrações serão simulações locais identificadas, sem conexão aos ambientes de produção dos projetos apresentados.
+O formulário de contato fica fora da primeira versão. O domínio principal é `hiel.dev`, com o IP público preservado para compatibilidade. As demonstrações serão simulações locais identificadas, sem conexão aos ambientes de produção dos projetos apresentados.
 
 ## Arquitetura
 
@@ -58,7 +58,7 @@ npm run build
 
 O build estático fica em `dist/`. Antes da primeira publicação, verifique PT/EN, celular, teclado, movimento reduzido, mídias, HTTPS e retorno à versão anterior.
 
-O deploy envia apenas o conteúdo estático de `dist/` para `/var/www/project-cv/releases/sha-<commit>`. A promoção troca atomicamente o link `current`, servido pelo Nginx no Docker; não há processo Node.js em produção. O pipeline confere as rotas PT/EN por HTTPS e restaura a versão anterior se a verificação falhar.
+O deploy envia apenas o conteúdo estático de `dist/` para `/projects/project-cv/releases/sha-<commit>`. A promoção troca atomicamente o link `current`, servido pelo Nginx no Docker; não há processo Node.js em produção. O pipeline confere as rotas PT/EN por HTTPS e restaura a versão anterior se a verificação falhar.
 
 Para consultar o estado da VPS pelo terminal SSH, execute:
 
@@ -76,3 +76,11 @@ O script de diagnóstico está versionado em [scripts/diagnosis.sh](scripts/diag
 - [LinkedIn de Hiel Saraiva](https://www.linkedin.com/in/hielsaraiva/)
 
 Os créditos de colaboradores e de materiais utilizados serão preservados. A inspiração visual não implica reutilização de arte ou música de terceiros.
+
+## Infraestrutura e domínio
+
+A pasta do projeto na VPS é `/projects/project-cv`: `infra/` contém Compose e Nginx; `releases/`, `incoming/` e `current` mantêm os artefatos. Produção recebe somente `dist/`, sem fontes da aplicação, `.env` ou runtime Node.js. `DEPLOY_ROOT` é configurado no GitHub Actions, não num arquivo `.env` da VPS. Os certificados e o webroot ACME ficam sob gestão do sistema em `/etc/letsencrypt` e `/var/www/acme`.
+
+Crie registros DNS A individuais, como `<projeto>.hiel.dev`, apontando para o IP da VPS respectiva de cada projeto. Também é possível hospedar mais de um projeto na mesma VPS. Não há registro wildcard configurado. O Nginx escolhe o projeto por `server_name` e usa o certificado correspondente. Para `hiel.dev`, use certificado público na origem e Cloudflare SSL/TLS **Full (strict)** quando o proxy estiver habilitado. Como essa política se aplica à zona, habilite o proxy em cada registro somente depois de sua origem responder ao hostname com certificado válido. Não compartilhe indiscriminadamente os caminhos ou certificados entre projetos. A renovação automática usa HTTP-01 e recarrega o Nginx; validar com `sudo certbot renew --dry-run --run-deploy-hooks`.
+
+O hook [infra/certbot/50-project-cv-nginx](infra/certbot/50-project-cv-nginx) é instalado como `/etc/letsencrypt/renewal-hooks/deploy/50-project-cv-nginx` com permissão `755`, para validar e recarregar o Nginx após renovação dos certificados do domínio e do IP.

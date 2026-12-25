@@ -66,8 +66,8 @@ jobs:
           trap 'rm -f "$HOME/.ssh/deploy_key"' EXIT
           target="$VPS_USER@$VPS_HOST"
           release="sha-$(git rev-parse HEAD)"
-          deploy_root=${DEPLOY_ROOT:-/var/www/project-cv}
-          [[ "$deploy_root" =~ ^/(var/www|srv)/[a-zA-Z0-9/_-]+$ ]] || { echo 'Invalid DEPLOY_ROOT'; exit 1; }
+          deploy_root=${DEPLOY_ROOT:-/projects/project-cv}
+          [[ "$deploy_root" =~ ^/(projects|var/www|srv)/[a-zA-Z0-9/_-]+$ ]] || { echo 'Invalid DEPLOY_ROOT'; exit 1; }
           incoming="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           options=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ConnectTimeout=15)
           digest=$(sha256sum site.tar.gz | cut -d ' ' -f 1)
