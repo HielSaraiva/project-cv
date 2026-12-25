@@ -41,6 +41,10 @@ const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamen
 
     let enabled = readPreference();
     let starting = false;
+    let resumeAfterVideo = false;
+    const videos = [...document.querySelectorAll<HTMLVideoElement>('video:not([data-silent-video])')];
+    const videoHasSound = () => videos.some((video) =>
+      !video.paused && !video.ended && !video.muted && video.volume > 0);
     const previousPosition = readPosition();
 
     const setState = (state: 'idle' | 'waiting' | 'playing' | 'error') => {
@@ -55,7 +59,7 @@ const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamen
     };
 
     const start = async (explicit = false) => {
-      if (!enabled || starting || !music.paused) return;
+      if (!enabled || starting || !music.paused || videoHasSound()) return;
       starting = true;
       try {
         if (explicit && (music.error || music.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) music.load();
@@ -80,12 +84,14 @@ const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamen
     music.addEventListener('error', () => setState('error'), true);
 
     button.addEventListener('click', () => {
-      if (!music.paused) {
+      if (!music.paused || resumeAfterVideo) {
         enabled = false;
+        resumeAfterVideo = false;
         music.pause();
       } else {
         enabled = true;
-        void start(true);
+        if (videoHasSound()) resumeAfterVideo = true;
+        else void start(true);
       }
       try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); }
       catch { /* The choice still applies to this page. */ }
@@ -97,10 +103,26 @@ const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamen
     };
     document.addEventListener('click', startOnInteraction, true);
     document.addEventListener('keydown', startOnInteraction, true);
-
-    document.addEventListener('play', (event) => {
-      if (event.target instanceof HTMLVideoElement && !event.target.muted) music.pause();
+    document.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'mouse') startOnInteraction(event);
     }, true);
+
+    const reconcileVideo = () => {
+      if (videoHasSound()) {
+        if (!music.paused || starting) {
+          resumeAfterVideo = enabled;
+          music.pause();
+        }
+      } else if (resumeAfterVideo) {
+        resumeAfterVideo = false;
+        void start();
+      }
+    };
+    for (const video of videos) {
+      for (const event of ['play', 'pause', 'ended', 'volumechange']) {
+        video.addEventListener(event, reconcileVideo);
+      }
+    }
 
     window.addEventListener('pagehide', () => {
       if (!music.currentTime) return;

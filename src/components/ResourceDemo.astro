@@ -134,16 +134,16 @@ const initial = createDonationState();
     display: block;
     margin-top: clamp(2rem, 5vw, 4rem);
     padding: clamp(1.1rem, 3.5vw, 2.4rem);
-    border: 1px solid #53665e;
+    border: 1px solid var(--line);
     border-radius: .9rem;
-    background: #142326;
+    background: var(--surface);
   }
   .donation-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: .8rem 2rem; }
   .donation-heading h3 { font-size: clamp(1.45rem, 3vw, 2rem); }
   .donation-heading p { margin-top: .55rem; color: var(--mist); max-width: 50ch; }
   .inventory { margin: 1.5rem 0 1.15rem; }
   .inventory-cells { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .28rem; }
-  .inventory-cells span { min-height: 1.4rem; border: 1px solid #6a867d; background: #242f30; border-radius: .16rem; }
+  .inventory-cells span { min-height: 1.4rem; border: 1px solid var(--line); background: var(--panel); border-radius: .16rem; }
   .inventory-cells [data-unit="reserved"] { background: repeating-linear-gradient(130deg, #8e6838 0 4px, #e9bf82 4px 7px); }
   .inventory-cells [data-unit="received"] { background: var(--signal); }
   .inventory-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .8rem 0 0; }
@@ -151,13 +151,13 @@ const initial = createDonationState();
   .inventory-totals dt { font-size: .88rem; }
   .inventory-totals dd { margin: 0; font-weight: 700; color: var(--paper); font-variant-numeric: tabular-nums; }
   .donation-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; padding: 0; margin: 0; }
-  .donation-steps li { border-top: 2px solid #53665e; padding-top: .35rem; color: var(--mist); font-size: .9rem; }
+  .donation-steps li { border-top: 2px solid var(--line); padding-top: .35rem; color: var(--mist); font-size: .9rem; }
   .donation-steps [data-reached] { border-color: var(--signal); }
   .donation-steps [aria-current] { color: var(--paper); font-weight: 700; }
   .donation-status { color: var(--mist); margin-top: .85rem; }
   .donation-controls { margin-top: .9rem; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
   .donation-quantity { display: grid; gap: .3rem; font-size: .9rem; }
-  .donation-quantity input { width: 6rem; min-height: 44px; font: inherit; color: var(--paper); border: 1px solid #728882; border-radius: .35rem; background: var(--deep); padding: .35rem .55rem; }
+  .donation-quantity input { width: 6rem; min-height: 44px; font: inherit; color: var(--paper); border: 1px solid var(--line); border-radius: .35rem; background: var(--deep); padding: .35rem .55rem; }
   .donation-quantity input:focus-visible { outline: .16rem solid var(--signal); outline-offset: .2rem; }
   .donation-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
   [hidden] { display: none; }
