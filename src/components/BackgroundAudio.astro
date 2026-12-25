@@ -5,56 +5,110 @@ interface Props {
 
 const { lang } = Astro.props;
 const label = lang === 'pt' ? 'Música de fundo' : 'Background music';
+const ready = lang === 'pt' ? 'A música começa na primeira interação.' : 'Music starts when you first interact.';
 const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamente.' : 'Music could not play. Try again.';
 ---
 
-<div class="background-audio" data-background-audio data-playback-error={error}>
+<div class="background-audio" data-background-audio data-playback-ready={ready} data-playback-error={error}>
   <button type="button" aria-label={label} aria-pressed="false" title={label} hidden>
     <span aria-hidden="true">♪</span>
   </button>
   <audio loop preload="none" hidden>
     <source src="/audio/oficina-subterranea.m4a" type="audio/mp4" />
   </audio>
-  <p class="audio-status" role="status" hidden></p>
+  <p id="background-audio-status" class="audio-status" role="status" hidden></p>
 </div>
 
 <script>
+  const preferenceKey = 'project-cv:background-music';
+  const positionKey = 'project-cv:background-position';
+
+  function readPreference() {
+    try { return localStorage.getItem(preferenceKey) !== 'off'; }
+    catch { return true; }
+  }
+
+  function readPosition() {
+    try { return Number(sessionStorage.getItem(positionKey)); }
+    catch { return 0; }
+  }
+
   for (const control of document.querySelectorAll<HTMLElement>('[data-background-audio]')) {
     const button = control.querySelector('button');
     const music = control.querySelector('audio');
     const status = control.querySelector<HTMLElement>('[role="status"]');
     if (!button || !music || !status) continue;
 
-    function showError() {
-      if (!status || !button) return;
-      button.setAttribute('aria-pressed', 'false');
-      status.textContent = control.dataset.playbackError ?? '';
-      status.hidden = false;
-    }
+    let enabled = readPreference();
+    let starting = false;
+    const previousPosition = readPosition();
 
-    button.hidden = false;
-    music.addEventListener('playing', () => button.setAttribute('aria-pressed', 'true'));
-    music.addEventListener('pause', () => button.setAttribute('aria-pressed', 'false'));
-    music.addEventListener('error', showError, true);
+    const setState = (state: 'idle' | 'waiting' | 'playing' | 'error') => {
+      control.dataset.playbackState = state;
+      button.setAttribute('aria-pressed', String(state === 'playing'));
+      const message = state === 'waiting' ? control.dataset.playbackReady :
+        state === 'error' ? control.dataset.playbackError : '';
+      status.textContent = message ?? '';
+      status.hidden = !message;
+      if (message) button.setAttribute('aria-describedby', status.id);
+      else button.removeAttribute('aria-describedby');
+    };
 
-    button.addEventListener('click', async () => {
-      status.hidden = true;
-      if (!music.paused) {
-        music.pause();
-        return;
-      }
-
-      if (music.error || music.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) music.load();
+    const start = async (explicit = false) => {
+      if (!enabled || starting || !music.paused) return;
+      starting = true;
       try {
+        if (explicit && (music.error || music.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) music.load();
         await music.play();
       } catch (error) {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) showError();
+        if (!enabled || (error instanceof DOMException && error.name === 'AbortError')) return;
+        const blocked = error instanceof DOMException && error.name === 'NotAllowedError';
+        setState(blocked && !explicit ? 'waiting' : 'error');
+      } finally {
+        starting = false;
       }
+    };
+
+    button.hidden = false;
+    music.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(previousPosition) && previousPosition > 0 && previousPosition < music.duration) {
+        music.currentTime = previousPosition;
+      }
+    }, { once: true });
+    music.addEventListener('playing', () => setState('playing'));
+    music.addEventListener('pause', () => setState('idle'));
+    music.addEventListener('error', () => setState('error'), true);
+
+    button.addEventListener('click', () => {
+      if (!music.paused) {
+        enabled = false;
+        music.pause();
+      } else {
+        enabled = true;
+        void start(true);
+      }
+      try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); }
+      catch { /* The choice still applies to this page. */ }
     });
+
+    const startOnInteraction = (event: Event) => {
+      if (!event.isTrusted || (event.target instanceof Node && button.contains(event.target))) return;
+      if (control.dataset.playbackState === 'waiting') void start();
+    };
+    document.addEventListener('click', startOnInteraction, true);
+    document.addEventListener('keydown', startOnInteraction, true);
 
     document.addEventListener('play', (event) => {
       if (event.target instanceof HTMLVideoElement && !event.target.muted) music.pause();
     }, true);
+
+    window.addEventListener('pagehide', () => {
+      if (!music.currentTime) return;
+      try { sessionStorage.setItem(positionKey, String(music.currentTime)); }
+      catch { /* Playback position is optional. */ }
+    });
+
+    if (enabled) void start();
   }
 </script>
 
@@ -85,6 +139,14 @@ const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamen
     background: var(--deep);
     color: var(--paper);
     font-size: .85rem;
+  }
+  [data-playback-state="waiting"] .audio-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   [hidden] { display: none; }
 </style>
