@@ -120,6 +120,8 @@ p { max-width: 68ch; }
 .masthead :is(a, button) {
   transition: color 220ms var(--ease-out), background-color 220ms var(--ease-out);
 }
+:root[data-theme-changing] :is(a, button) { transition: none; }
+.masthead :is(a, button):focus-visible { position: relative; z-index: 2; }
 .masthead :is(a, button):active { color: var(--gold); }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -25,7 +25,11 @@ const label = lang === 'pt' ? 'Tema claro' : 'Light theme';
     button.hidden = false;
     update();
     button.addEventListener('click', () => {
+      root.setAttribute('data-theme-changing', '');
       root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => root.removeAttribute('data-theme-changing'));
+      });
       try { localStorage.setItem('project-cv:theme', root.dataset.theme); }
       catch { /* The choice still applies to this page. */ }
       update();
