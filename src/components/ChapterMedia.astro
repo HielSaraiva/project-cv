@@ -27,7 +27,6 @@ interface Props {
 const { chapterId, lang } = Astro.props;
 const catalogue: Partial<Record<ChapterId, ChapterAssets>> = media;
 const { photos = [], videos = [] } = catalogue[chapterId] ?? {};
-const titleId = `archive-${chapterId}`;
 const pt = lang === 'pt';
 const labels = pt
   ? { title: 'Arquivos do capítulo', fallback: 'Abrir vídeo', openPhoto: 'Ampliar imagem', close: 'Fechar imagem', captions: { pt: 'Português', en: 'Inglês' } }
@@ -39,8 +38,8 @@ function displayRatio({ width, height }: ChapterPhoto): string {
 ---
 
 {(photos.length > 0 || videos.length > 0) && (
-  <section class="chapter-archive" aria-labelledby={titleId}>
-    <h3 id={titleId}>{labels.title}</h3>
+  <section class="chapter-archive">
+    <h3>{labels.title}</h3>
     {videos.length > 0 && (
       <div class:list={['archive-filmstrip', videos.length > 1 && 'archive-paired']}>
         {videos.map((asset, index) => {

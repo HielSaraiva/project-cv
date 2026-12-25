@@ -74,7 +74,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
               href={`/${option}/`}
               lang={option === 'pt' ? 'pt-BR' : 'en'}
               hreflang={option === 'pt' ? 'pt-BR' : 'en'}
-              aria-label={option === 'pt' ? 'Português' : 'English'}
+              aria-label={option === 'pt' ? 'PT — Português' : 'EN — English'}
               aria-current={option === lang ? 'page' : undefined}
             >{option === 'pt' ? 'PT' : 'EN'}</a>
           ))}
@@ -88,17 +88,18 @@ function shortName(chapter: (typeof chapters)[number]): string {
   <main id="conteudo" tabindex="-1">
     <section class="cover" id="inicio" aria-labelledby="cover-title">
       <figure class="cover-plate">
-        <img
-          class="cover-art"
-          src="/art/trajectory-pixels.webp"
-          alt=""
-          srcset="/art/trajectory-pixels-small.webp 960w, /art/trajectory-pixels.webp 1672w"
-          sizes="100vw"
-          width="1672"
-          height="941"
-          fetchpriority="high"
-          decoding="async"
-        />
+        <picture>
+          <source media="(max-width: 700px)" srcset="/art/chronoair-prototypes-mobile.webp" />
+          <img
+            class="cover-art"
+            src="/art/chronoair-prototypes.webp"
+            alt=""
+            width="1672"
+            height="941"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
         <div class="cover-scrim" aria-hidden="true"></div>
       </figure>
       <div class="site-shell cover-body">
