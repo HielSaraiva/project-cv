@@ -194,6 +194,7 @@ class TrajectoryLab extends HTMLElement {
 
   private togglePlayback() {
     if (this.motion.matches || this.phase === 'reached' || this.phase === 'exit') return;
+    this.canvas?.focus({ preventScroll: true });
     if (this.phase === 'running') {
       this.pause();
       return;
@@ -203,7 +204,6 @@ class TrajectoryLab extends HTMLElement {
     this.phase = 'running';
     this.time = 0;
     this.updateControls();
-    this.canvas?.focus({ preventScroll: true });
     this.frame = requestAnimationFrame(this.tick);
   }
 
