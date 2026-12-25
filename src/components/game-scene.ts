@@ -63,6 +63,7 @@ class TrajectoryLab extends HTMLElement {
   private pointer: number | null = null;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
   private cleanup: AbortController | null = null;
+  private resizeObserver: ResizeObserver | null = null;
 
   connectedCallback() {
     this.canvas = this.querySelector('canvas');
@@ -78,20 +79,43 @@ class TrajectoryLab extends HTMLElement {
     this.canvas.addEventListener('pointermove', this.onPointerMove, { signal });
     this.canvas.addEventListener('lostpointercapture', this.onPointerEnd, { signal });
     document.addEventListener('visibilitychange', this.onVisibility, { signal });
+    window.addEventListener('resize', this.resizeCanvas, { signal });
+    this.resizeObserver = new ResizeObserver(this.resizeCanvas);
+    this.resizeObserver.observe(this.canvas);
     this.motion.addEventListener('change', this.onMotion, { signal });
     const modes = this.querySelector<HTMLFieldSetElement>('[data-mode-group]');
     if (modes) modes.disabled = false;
     for (const button of this.querySelectorAll<HTMLButtonElement>('button')) button.disabled = false;
     this.updateControls();
-    this.draw();
+    this.resizeCanvas();
   }
 
   disconnectedCallback() {
     this.cleanup?.abort();
     this.cleanup = null;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    this.pointer = null;
     cancelAnimationFrame(this.frame);
     if (this.phase === 'running') this.phase = 'paused';
   }
+
+  private resizeCanvas = () => {
+    const { canvas, ctx } = this;
+    if (!canvas || !ctx) return;
+    const { width: cssWidth, height: cssHeight } = canvas.getBoundingClientRect();
+    if (cssWidth <= 0 || cssHeight <= 0) return;
+
+    const scale = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(cssWidth * scale);
+    const pixelHeight = Math.round(cssHeight * scale);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+
+    // Keep drawing and input in the same 620 × 280 world at every viewport size.
+    ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+    this.draw();
+  };
 
   private updateControls() {
     const language = this.dataset.lang === 'en' ? 'en' : 'pt';
@@ -165,17 +189,23 @@ class TrajectoryLab extends HTMLElement {
       this.updateControls();
       this.draw();
     }
-    if (button.dataset.gameAction === 'play') {
-      if (this.phase === 'running') this.pause();
-      else {
-        this.begin();
-        this.phase = 'running';
-        this.time = 0;
-        this.updateControls();
-        this.frame = requestAnimationFrame(this.tick);
-      }
-    }
+    if (button.dataset.gameAction === 'play') this.togglePlayback();
   };
+
+  private togglePlayback() {
+    if (this.motion.matches || this.phase === 'reached' || this.phase === 'exit') return;
+    if (this.phase === 'running') {
+      this.pause();
+      return;
+    }
+
+    this.begin();
+    this.phase = 'running';
+    this.time = 0;
+    this.updateControls();
+    this.canvas?.focus({ preventScroll: true });
+    this.frame = requestAnimationFrame(this.tick);
+  }
 
   private onMode = (event: Event) => {
     if (!(event.target instanceof HTMLInputElement)) return;
@@ -185,6 +215,11 @@ class TrajectoryLab extends HTMLElement {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === ' ' && !this.motion.matches && this.phase !== 'reached' && this.phase !== 'exit') {
+      event.preventDefault();
+      if (!event.repeat) this.togglePlayback();
+      return;
+    }
     const direction = event.key.startsWith('Arrow') ? event.key.slice(5).toLowerCase() as Direction : undefined;
     if (!direction || !points[direction]) return;
     event.preventDefault();
@@ -199,10 +234,12 @@ class TrajectoryLab extends HTMLElement {
   };
 
   private onPointerMove = (event: PointerEvent) => {
-    if (event.pointerId === this.pointer) this.moveFromPointer(event);
+    if (event.pointerType === 'mouse' || event.pointerId === this.pointer) this.moveFromPointer(event);
   };
 
-  private onPointerEnd = () => { this.pointer = null; };
+  private onPointerEnd = (event: PointerEvent) => {
+    if (this.pointer === event.pointerId) this.pointer = null;
+  };
 
   private moveFromPointer(event: PointerEvent) {
     if (!this.canvas) return;
