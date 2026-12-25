@@ -180,6 +180,39 @@ function shortName(chapter: (typeof chapters)[number]): string {
   const languagePath = language ? `/${language.dataset.language}/` : '';
   const cover = document.getElementById('inicio');
   let activeHash = '';
+  let explicitSection = '';
+
+  function syncHash() {
+    const hash = location.hash;
+    explicitSection = hash && document.getElementById(hash.slice(1)) ? hash : '';
+    if (explicitSection) setCurrent(explicitSection);
+    else currentFromScroll();
+  }
+
+  // A deep link owns the selection while fonts and layout settle. User
+  // scrolling hands selection back to the viewport.
+  function releaseExplicitSection() {
+    explicitSection = '';
+  }
+
+  window.addEventListener('wheel', releaseExplicitSection, { passive: true });
+  window.addEventListener('touchmove', releaseExplicitSection, { passive: true });
+  window.addEventListener('pointerdown', (event) => {
+    if (event.target === document.documentElement) releaseExplicitSection();
+  });
+  window.addEventListener('keydown', (event) => {
+    const control = event.target instanceof Element && event.target.closest('button, input, select, textarea, [contenteditable], canvas');
+    if (!control && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+      releaseExplicitSection();
+    }
+  });
+  document.addEventListener('focusin', (event) => {
+    const section = event.target instanceof Element && event.target.closest<HTMLElement>('[data-chapter]');
+    if (section && `#${section.id}` !== explicitSection && explicitSection) {
+      releaseExplicitSection();
+      setCurrent(`#${section.id}`);
+    }
+  });
 
   function setCurrent(hash: string) {
     activeHash = hash;
@@ -191,7 +224,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
   }
 
   function currentFromScroll() {
-    if (!cover) return;
+    if (!cover || explicitSection) return;
     const threshold = Math.round(window.innerHeight * 0.35);
     let section = '';
     for (const chapter of chapters) {
@@ -203,9 +236,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
     if (section !== activeHash) setCurrent(section);
   }
 
-  const explicitHash = window.location.hash;
-  if (explicitHash && document.getElementById(explicitHash.slice(1))) setCurrent(explicitHash);
-  else currentFromScroll();
+  syncHash();
   let scrollScheduled = false;
   window.addEventListener('scroll', () => {
     if (scrollScheduled) return;
@@ -215,7 +246,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
       currentFromScroll();
     });
   }, { passive: true });
-  window.addEventListener('hashchange', () => setCurrent(window.location.hash));
+  window.addEventListener('hashchange', syncHash);
   window.addEventListener('resize', currentFromScroll, { passive: true });
 
   const header = document.querySelector<HTMLElement>('.masthead');
