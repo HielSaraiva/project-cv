@@ -1,7 +1,7 @@
 export const resourceCopy = {
   pt: {
     title: 'Mesa de doações',
-    intro: 'Ofereça algumas das dez unidades disponíveis e acompanhe o que acontece com o estoque até a confirmação.',
+    intro: 'Você começa como doador e depois assume o papel da instituição. Veja como a reserva muda do envio da proposta até a confirmação ou o vencimento.',
     simulation: 'Simulação local',
     available: 'Disponíveis',
     reserved: 'Reservadas',
@@ -24,7 +24,7 @@ export const resourceCopy = {
   },
   en: {
     title: 'Donation desk',
-    intro: 'Offer some of the ten units in stock and follow what happens to them through confirmation.',
+    intro: 'Start as the donor, then switch to the recipient organization. Watch how the reservation changes from offer to receipt or expiration.',
     simulation: 'Local simulation',
     available: 'Available',
     reserved: 'Reserved',

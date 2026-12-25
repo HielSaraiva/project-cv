@@ -27,11 +27,10 @@ interface Props {
 const { chapterId, lang } = Astro.props;
 const catalogue: Partial<Record<ChapterId, ChapterAssets>> = media;
 const { photos = [], videos = [] } = catalogue[chapterId] ?? {};
-const titleId = `archive-${chapterId}`;
 const pt = lang === 'pt';
 const labels = pt
-  ? { title: 'Arquivo do capítulo', fallback: 'Abrir vídeo', openPhoto: 'Ampliar imagem', image: 'Abrir imagem em nova aba', captions: { pt: 'Português', en: 'Inglês' } }
-  : { title: 'Chapter archive', fallback: 'Open video', openPhoto: 'View larger image', image: 'Open image in a new tab', captions: { pt: 'Portuguese', en: 'English' } };
+  ? { title: 'Arquivos do capítulo', fallback: 'Abrir vídeo', openPhoto: 'Ampliar imagem', close: 'Fechar imagem', captions: { pt: 'Português', en: 'Inglês' } }
+  : { title: 'Chapter files', fallback: 'Open video', openPhoto: 'View larger image', close: 'Close image', captions: { pt: 'Portuguese', en: 'English' } };
 
 function displayRatio({ width, height }: ChapterPhoto): string {
   return `--asset-ratio: ${width / height}`;
@@ -39,8 +38,8 @@ function displayRatio({ width, height }: ChapterPhoto): string {
 ---
 
 {(photos.length > 0 || videos.length > 0) && (
-  <section class="chapter-archive" aria-labelledby={titleId}>
-    <h3 id={titleId}>{labels.title}</h3>
+  <section class="chapter-archive">
+    <h3>{labels.title}</h3>
     {videos.length > 0 && (
       <div class:list={['archive-filmstrip', videos.length > 1 && 'archive-paired']}>
         {videos.map((asset, index) => {
@@ -83,27 +82,71 @@ function displayRatio({ width, height }: ChapterPhoto): string {
       <div class:list={['archive-photographs', photos.length > 1 && 'archive-paired']}>
         {photos.map((asset) => (
           <figure class="archive-photograph" style={displayRatio(asset)}>
-            {chapterId === 'origens' ? (
-              <a
-                class="archive-photo-link"
-                href={asset.src}
-                target="_blank"
-                rel="noopener"
-                aria-label={`${labels.openPhoto}: ${asset.caption[lang]} (${labels.image})`}
-              >
-                <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} loading="lazy" decoding="async" />
-                <span class="archive-photo-action" aria-hidden="true">{labels.openPhoto}</span>
-              </a>
-            ) : (
-              <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} loading="lazy" decoding="async" />
-            )}
+            <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} loading="lazy" decoding="async" />
             <figcaption>{asset.caption[lang]}</figcaption>
+            <a
+              class="archive-photo-action"
+              href={asset.src}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${labels.openPhoto}: ${asset.caption[lang]}`}
+            >{labels.openPhoto}</a>
           </figure>
         ))}
       </div>
     )}
+    {photos.length > 0 && (
+      <dialog class="archive-lightbox" aria-labelledby={`lightbox-${chapterId}`}>
+        <button type="button" class="archive-close" autofocus>{labels.close}</button>
+        <figure>
+          <img class="archive-lightbox-image" alt="" />
+          <figcaption id={`lightbox-${chapterId}`}></figcaption>
+        </figure>
+      </dialog>
+    )}
   </section>
 )}
+
+<script>
+  for (const archive of document.querySelectorAll('.chapter-archive')) {
+    const dialog = archive.querySelector<HTMLDialogElement>('.archive-lightbox');
+    const fullImage = dialog?.querySelector<HTMLImageElement>('.archive-lightbox-image');
+    const fullCaption = dialog?.querySelector('figcaption');
+    const close = dialog?.querySelector<HTMLButtonElement>('.archive-close');
+    if (!dialog || typeof dialog.showModal !== 'function' || !fullImage || !fullCaption || !close) continue;
+
+    let trigger: HTMLAnchorElement | null = null;
+    for (const photo of archive.querySelectorAll('.archive-photograph')) {
+      const preview = photo.querySelector<HTMLImageElement>('img');
+      const caption = photo.querySelector('figcaption');
+      const link = photo.querySelector<HTMLAnchorElement>('.archive-photo-action');
+      if (!preview || !caption || !link) continue;
+      link.setAttribute('aria-haspopup', 'dialog');
+      photo.classList.add('archive-photo-interactive');
+
+      const open = (event: MouseEvent) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        trigger = link;
+        fullImage.alt = preview.alt;
+        fullCaption.textContent = caption.textContent;
+        fullImage.src = link.href;
+        dialog.showModal();
+      };
+
+      link.addEventListener('click', open);
+      preview.addEventListener('click', open);
+    }
+
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
+  }
+</script>
 
 <style>
   .chapter-archive {
@@ -154,10 +197,55 @@ function displayRatio({ width, height }: ChapterPhoto): string {
 
   video:focus-visible { outline: .16rem solid var(--signal); outline-offset: .22rem; }
 
-  .archive-photo-link { display: block; width: 100%; border-radius: .4rem; text-decoration: none; }
-  .archive-photo-action { display: inline-flex; align-items: center; min-height: 2rem; font-size: .84rem; text-decoration: underline; color: var(--signal); }
-  .archive-photo-link:hover img { border-color: var(--signal); }
+  .archive-photo-interactive img { cursor: zoom-in; }
+  .archive-photo-interactive img:hover,
+  .archive-photograph:has(.archive-photo-action:is(:hover, :focus-visible)) img { border-color: var(--signal); }
+
+  .archive-photo-action,
+  .archive-close {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .35rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: .4rem;
+    background: var(--deep);
+    color: var(--signal);
+    font-size: .86rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .archive-photo-action { margin-top: .18rem; }
+  .archive-photo-action:hover,
+  .archive-close:hover { border-color: var(--signal); background: var(--panel); }
   figcaption { color: var(--mist); font-size: .92rem; line-height: 1.45; max-width: 72ch; }
+
+  :global(html:has(.archive-lightbox[open])) { overflow: hidden; }
+
+  .archive-lightbox {
+    width: max-content;
+    max-width: min(calc(100% - 1rem), 76rem);
+    max-height: calc(100% - 1rem);
+    padding: clamp(.65rem, 2vw, 1.25rem);
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    color: var(--paper);
+    background: var(--deep);
+    overscroll-behavior: contain;
+  }
+
+  .archive-lightbox::backdrop { background: rgb(8 15 18 / 84%); }
+  .archive-close { display: flex; width: fit-content; margin: 0 0 .75rem auto; }
+  .archive-lightbox figure { display: grid; justify-items: center; gap: .65rem; }
+
+  .archive-lightbox-image {
+    width: auto;
+    max-width: 100%;
+    max-height: max(8rem, calc(100dvh - 10rem));
+    height: auto;
+    object-fit: contain;
+  }
 
   @media (min-width: 760px) {
     .archive-paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }

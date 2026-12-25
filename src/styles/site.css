@@ -1,4 +1,11 @@
 @font-face {
+  font-family: Cinzel;
+  src: url('../assets/fonts/cinzel-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Bricolage;
   src: url('../assets/fonts/bricolage.woff2') format('woff2');
   font-weight: 400 800;
@@ -14,9 +21,9 @@
 
 :root {
   color-scheme: dark;
-  --cave: #10191d;
-  --deep: #0c1518;
-  --stone: #17252a;
+  --cave: #131a29;
+  --deep: #101522;
+  --stone: #192337;
   --panel: #1d2e32;
   --metal: #31464a;
   --paper: #eef0e7;
@@ -44,7 +51,7 @@
   --stone: #e8eee4;
   --panel: #ebe4d3;
   --metal: #b8b6a5;
-  --line: #748479;
+  --line: #63736a;
   --paper: #222e27;
   --mist: #435749;
   --gold: #795019;
@@ -194,16 +201,6 @@ p { max-width: 68ch; }
   background:
     linear-gradient(to top, rgba(12, 21, 24, .74), transparent 24%),
     linear-gradient(90deg, rgba(9, 19, 23, .88) 0, rgba(9, 19, 23, .71) 25%, rgba(9, 19, 23, .34) 42%, transparent 64%);
-}
-.cover-caption {
-  position: absolute;
-  z-index: 1;
-  right: var(--gutter);
-  bottom: 1.1rem;
-  color: var(--paper);
-  font-size: .75rem;
-  background: var(--deep);
-  padding: .19em .48em;
 }
 .cover-body { align-self: center; padding-block: 4rem 5rem; }
 .cover-text { max-width: 35rem; }
@@ -423,7 +420,6 @@ p { max-width: 68ch; }
   .cover-art { inset: 0; height: 100%; object-fit: cover; object-position: 80% bottom; }
   .cover-kicker { margin-bottom: .65rem; }
   .cover-scrim { display: none; }
-  .cover-caption { bottom: .6rem; max-width: calc(100% - 2 * var(--gutter)); font-size: .68rem; background: var(--deep); padding: .15em .45em; }
   .chapter-index-inner { display: block; padding-block: .9rem .55rem; }
   .chapter-index ol { gap: .1rem 1rem; margin-top: .3rem; }
   .chapter-index a { font-size: .92rem; gap: .42rem; }
@@ -433,7 +429,7 @@ p { max-width: 68ch; }
   #title-jogo { font-size: clamp(1.9rem, 8.1vw, 2.55rem); }
   .chapter-prose { margin-top: 1rem; }
   .chapter-frame { grid-template-columns: 2rem minmax(0, 1fr); }
-  .bench { margin-left: -1.65rem; }
+
   .endplate-inner { display: block; }
   .endplate nav { margin: 1rem 0 .4rem; }
 }
@@ -513,5 +509,46 @@ p { max-width: 68ch; }
 .trajectory-readout [data-game-status] { color: var(--gold); }
 
 @media (max-width: 700px) {
-  .trajectory { margin-left: -1.65rem; }
+
 }
+
+.cover h1, .chapter-heading h2, .endplate h2 {
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+.cover-art { image-rendering: pixelated; }
+.action-link, .bench-button { border-radius: .12rem; }
+.action-link, .bench-primary:not(:disabled) { box-shadow: 0 3px 0 color-mix(in srgb, var(--gold), black 43%); }
+.masthead-navigation a:hover, .chapter-index a:hover { text-decoration: underline; }
+.bench-button:not(:disabled):hover { box-shadow: inset 0 -2px currentColor; }
+.bench-button:disabled { opacity: .78; }
+.chapter-marker span { border-radius: .1rem; }
+.chapter-index a[aria-current] { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .chapter-index a, .source-link { transition: color 200ms var(--ease-out); }
+  .bench-button:not(:disabled), .action-link { transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out); }
+  .bench-button:not(:disabled):active, .action-link:active { transform: translateY(2px); }
+  .signal-flow li { transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inventory-cells span { transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out); }
+  .inventory-cells [data-unit="reserved"], .inventory-cells [data-unit="received"] {
+    animation: inventory-update 360ms var(--ease-out) both;
+  }
+}
+@keyframes inventory-update {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(0); }
+}
+
+.mini-arrow, .direction-arrow {
+  border-radius: 0;
+  border-width: 2px;
+}
+.masthead-utilities button svg { shape-rendering: geometricPrecision; }
+.bench, .trajectory, .donation { min-width: 0; }
