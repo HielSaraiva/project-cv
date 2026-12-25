@@ -218,6 +218,33 @@ function shortName(chapter: (typeof chapters)[number]): string {
   window.addEventListener('hashchange', () => setCurrent(window.location.hash));
   window.addEventListener('resize', currentFromScroll, { passive: true });
 
+  const header = document.querySelector<HTMLElement>('.masthead');
+  const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const feedback = new WeakMap<HTMLElement, Animation>();
+
+  header?.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || !allowMotion.matches) return;
+    const control = event.target.closest<HTMLElement>('a, button');
+    if (!control || !header.contains(control)) return;
+
+    feedback.get(control)?.cancel();
+    const press = control.animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(2px)', offset: .32 },
+      { transform: 'translateY(0)' },
+    ], { duration: 165, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    feedback.set(control, press);
+  });
+
+  if (header && document.referrer) {
+    const previous = new URL(document.referrer);
+    const localPages = ['/pt/', '/en/'];
+    if (previous.origin === location.origin && localPages.includes(previous.pathname) &&
+        localPages.includes(location.pathname) && previous.pathname !== location.pathname) {
+      header.dataset.languageArrival = location.pathname === '/en/' ? 'forward' : 'back';
+    }
+  }
+
   const motion = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
   if (motion.matches) {
     void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
