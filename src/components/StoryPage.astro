@@ -5,6 +5,8 @@ import ChronoDemo from './ChronoDemo.astro';
 import GameDemo from './GameDemo.astro';
 import ResourceDemo from './ResourceDemo.astro';
 import BackgroundAudio from './BackgroundAudio.astro';
+import ChapterMedia from './ChapterMedia.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   lang: 'pt' | 'en';
@@ -27,10 +29,11 @@ const labels = pt
       connect: 'Vamos conversar?',
       contactText: 'Estou aberto a oportunidades em backend, IoT e sistemas embarcados.',
       source: 'Ver código no GitHub',
+      experience: 'Ver trajetória no LinkedIn',
       language: 'Idioma',
-      artwork: 'Ilustração conceitual da bancada ChronoAir',
+      artwork: 'Estudo visual a partir dos protótipos do ChronoAir',
       top: 'Voltar ao início',
-      short: { origens: 'Origens', jogo: 'O jogo', chronoair: 'ChronoAir', resource: 'ReSource', portfolio: 'Portfólio' },
+      short: { origens: 'Origens', jogo: 'O jogo', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Experiência', portfolio: 'Portfólio' },
     }
   : {
       role: 'Backend, IoT and embedded systems',
@@ -44,10 +47,11 @@ const labels = pt
       connect: 'Let’s talk',
       contactText: 'I’m open to opportunities in backend, IoT and embedded systems.',
       source: 'View source on GitHub',
+      experience: 'View my experience on LinkedIn',
       language: 'Language',
-      artwork: 'Concept illustration of the ChronoAir workbench',
+      artwork: 'Visual study based on the ChronoAir prototypes',
       top: 'Back to the start',
-      short: { origens: 'Origins', jogo: 'The game', chronoair: 'ChronoAir', resource: 'ReSource', portfolio: 'Portfolio' },
+      short: { origens: 'Origins', jogo: 'The game', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Experience', portfolio: 'Portfolio' },
     };
 
 function shortName(chapter: (typeof chapters)[number]): string {
@@ -59,7 +63,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
   <a class="skip-link" href="#conteudo">{labels.skip}</a>
   <header class="masthead">
     <div class="site-shell masthead-inner">
-      <a class="wordmark" href="#inicio" aria-label={`Hiel Saraiva · ${labels.home}`}>Hiel<span> Saraiva</span></a>
+      <a class="wordmark" href="#inicio" aria-label={`Hiel Saraiva · ${labels.home}`}><img src="/favicon.svg" width="28" height="28" alt="" /><span>Hiel Saraiva</span></a>
       <nav class="masthead-navigation" aria-label={labels.navigation}>
         <a class="masthead-index" href="#capitulos">{labels.chapters}</a>
         <a href="#contato">{labels.contact}</a>
@@ -77,6 +81,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
             >{option === 'pt' ? 'PT' : 'EN'}</a>
           ))}
         </nav>
+        <ThemeToggle lang={lang} />
         <BackgroundAudio lang={lang} />
       </div>
     </div>
@@ -87,20 +92,21 @@ function shortName(chapter: (typeof chapters)[number]): string {
       <figure class="cover-plate">
         <img
           class="cover-art"
-          src="/art/chronoair.webp"
+          src="/art/signals-workshop.webp"
           alt=""
-          srcset="/art/chronoair-small.webp 960w, /art/chronoair.webp 1672w"
+          srcset="/art/signals-workshop-small.webp 960w, /art/signals-workshop.webp 1672w"
           sizes="100vw"
           width="1672"
           height="941"
           fetchpriority="high"
           decoding="async"
         />
+        <div class="cover-scrim" aria-hidden="true"></div>
         <figcaption class="cover-caption">{labels.artwork}</figcaption>
       </figure>
-      <div class="cover-scrim" aria-hidden="true"></div>
       <div class="site-shell cover-body">
         <div class="cover-text">
+          <p class="cover-kicker">{pt ? 'Oficina de sinais' : 'Signal workshop'}</p>
           <h1 id="cover-title">Hiel <span>Saraiva</span></h1>
           <p class="cover-discipline">{intro.title}</p>
           <p class="cover-summary">{intro.summary}</p>
@@ -145,9 +151,11 @@ function shortName(chapter: (typeof chapters)[number]): string {
                 <p class="chapter-summary">{chapter.summary}</p>
                 <div class="chapter-prose">
                   {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                  {chapter.id === 'experiencia' && <a class="source-link" href="https://www.linkedin.com/in/hielsaraiva/">{labels.experience}<span class="mini-arrow" aria-hidden="true"></span></a>}
                   {chapter.href && <a class="source-link" href={chapter.href} aria-label={`${labels.source}: ${shortName(chapter)}`}>{labels.source}<span class="mini-arrow" aria-hidden="true"></span></a>}
                 </div>
               </div>
+              <ChapterMedia chapterId={chapter.id} lang={lang} />
               {chapter.id === 'jogo' && <GameDemo lang={lang} />}
               {chapter.id === 'chronoair' && <ChronoDemo lang={lang} />}
               {chapter.id === 'resource' && <ResourceDemo lang={lang} />}
@@ -261,9 +269,9 @@ function shortName(chapter: (typeof chapters)[number]): string {
     feedback.get(control)?.cancel();
     const press = control.animate([
       { transform: 'translateY(0)' },
-      { transform: 'translateY(2px)', offset: .32 },
+      { transform: 'translateY(1px) scale(.95)', offset: .28 },
       { transform: 'translateY(0)' },
-    ], { duration: 165, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    ], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
     feedback.set(control, press);
   });
 
@@ -283,9 +291,9 @@ function shortName(chapter: (typeof chapters)[number]): string {
       const media = gsap.matchMedia();
       media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.to('.cover-art', {
-          yPercent: 12,
+          yPercent: 7,
           ease: 'none',
-          scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: true },
+          scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: .8 },
         });
       });
     });
