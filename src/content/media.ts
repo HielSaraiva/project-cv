@@ -29,7 +29,7 @@ export const media = {
     videos: [
       video('chronoair-demonstracao', 1280, 720, localized('Do controle remoto ao painel web: captura do sinal e acionamento do ar-condicionado', 'From the remote to the web dashboard: capturing the signal and switching on the air conditioner')),
       video('chronoair-teste-led', 1280, 722, localized('Teste do LED na bancada', 'LED test on the workbench'), false),
-      video('chronoair-prototipo', 1280, 720, localized('Registro adicional do ChronoAir', 'Additional ChronoAir footage')),
+      video('chronoair-prototipo', 1280, 720, localized('Celery e HiveMQ em ação: acompanhe os comandos agendados chegando aos tópicos MQTT', 'Celery and HiveMQ in action: watch scheduled commands arrive on MQTT topics')),
     ],
     photos: [
       photo('chronoair-protoboard', 1080, 608, localized('Primeiro circuito na protoboard', 'First breadboard circuit'), localized('ESP32 ligado a um LED vermelho e a um receptor infravermelho em uma protoboard', 'ESP32 wired to a red LED and an infrared receiver on a breadboard')),
