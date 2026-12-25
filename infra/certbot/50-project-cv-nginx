@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+case "${RENEWED_LINEAGE:-}" in
+ /etc/letsencrypt/live/147.15.57.137|/etc/letsencrypt/live/hiel.dev) ;;
+ *) exit 0 ;;
+esac
+/usr/bin/docker compose -f /projects/project-cv/infra/compose.yaml exec -T nginx nginx -t </dev/null
+/usr/bin/docker compose -f /projects/project-cv/infra/compose.yaml exec -T nginx nginx -s reload </dev/null

@@ -24,7 +24,13 @@ const label = lang === 'pt' ? 'Tema claro' : 'Light theme';
     };
     button.hidden = false;
     update();
-    button.addEventListener('click', () => {
+    let activatedByTouch = false;
+    button.addEventListener('pointerdown', (event) => {
+      activatedByTouch = event.pointerType === 'touch';
+    });
+    button.addEventListener('click', (event) => {
+      const touchClick = event.detail > 0 && activatedByTouch;
+      activatedByTouch = false;
       root.setAttribute('data-theme-changing', '');
       root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
       requestAnimationFrame(() => {
@@ -33,6 +39,7 @@ const label = lang === 'pt' ? 'Tema claro' : 'Light theme';
       try { localStorage.setItem('project-cv:theme', root.dataset.theme); }
       catch { /* The choice still applies to this page. */ }
       update();
+      if (touchClick) button.blur();
     });
     window.addEventListener('pageshow', () => {
       try { root.dataset.theme = localStorage.getItem('project-cv:theme') === 'light' ? 'light' : 'dark'; }
@@ -54,7 +61,9 @@ const label = lang === 'pt' ? 'Tema claro' : 'Light theme';
     color: var(--mist);
     background: transparent;
   }
-  .theme-toggle:hover { color: var(--paper); background-color: var(--panel); }
+  @media (hover: hover) and (pointer: fine) {
+    .theme-toggle:hover { color: var(--paper); background-color: var(--panel); }
+  }
   .theme-toggle[aria-pressed="true"] { color: var(--gold); }
   svg { width: 1.24rem; }
   .theme-toggle[aria-pressed="true"] .theme-sun,
