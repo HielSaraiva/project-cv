@@ -45,7 +45,7 @@ Não reescreva histórico compartilhado, force push, crie tags de produção ou 
 
 Implemente primeiro a base e o piloto ChronoAir. Verifique estados das demonstrações, idioma, mídia e caminhos críticos com testes úteis, evitando testes que apenas espelham a implementação.
 
-As três demonstrações precisam funcionar com mouse, toque e teclado. Preserve rolagem nativa, foco ao fechar detalhes, leitura sem animações e preferência de movimento reduzido. Nenhuma música inicia sem ação do visitante; vídeos com som têm prioridade.
+As três demonstrações precisam funcionar com mouse, toque e teclado. Preserve rolagem nativa, foco ao fechar detalhes, leitura sem animações e preferência de movimento reduzido. A trilha inicia por padrão quando o navegador permite, respeita a escolha de desligar e pausa ao iniciar vídeos com som.
 
 O validador relata evidências, severidade e reprodução dos problemas. Corrija e reteste os fluxos afetados. Só considere um marco concluído quando os critérios acordados passarem e não houver defeitos críticos ou graves conhecidos. Não descreva testes não executados como aprovados.
 
