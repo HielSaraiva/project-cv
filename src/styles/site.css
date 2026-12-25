@@ -69,7 +69,8 @@ p { max-width: 68ch; }
   text-decoration: none;
 }
 .wordmark span { color: var(--mist); }
-.masthead-navigation, .locale-switch { display: flex; align-items: center; }
+.masthead-navigation, .locale-switch, .masthead-utilities { display: flex; align-items: center; }
+.masthead-utilities { gap: .2rem; justify-self: end; }
 .masthead-navigation { gap: clamp(.9rem, 3.5vw, 2.8rem); }
 .masthead-navigation a, .locale-switch a { text-decoration: none; }
 .masthead-navigation a { display: flex; align-items: center; min-height: 44px; color: var(--mist); }
@@ -341,6 +342,10 @@ p { max-width: 68ch; }
 
 @media (max-width: 380px) {
   .masthead-inner { gap: 0 .5rem; }
+}
+
+@media (max-width: 350px) {
+  .wordmark span { display: block; }
 }
 
 @media (max-width: 500px) {

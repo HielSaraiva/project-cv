@@ -1,0 +1,90 @@
+---
+interface Props {
+  lang: 'pt' | 'en';
+}
+
+const { lang } = Astro.props;
+const label = lang === 'pt' ? 'Música de fundo' : 'Background music';
+const error = lang === 'pt' ? 'Não foi possível tocar a música. Tente novamente.' : 'Music could not play. Try again.';
+---
+
+<div class="background-audio" data-background-audio data-playback-error={error}>
+  <button type="button" aria-label={label} aria-pressed="false" title={label} hidden>
+    <span aria-hidden="true">♪</span>
+  </button>
+  <audio loop preload="none" hidden>
+    <source src="/audio/oficina-subterranea.m4a" type="audio/mp4" />
+  </audio>
+  <p class="audio-status" role="status" hidden></p>
+</div>
+
+<script>
+  for (const control of document.querySelectorAll<HTMLElement>('[data-background-audio]')) {
+    const button = control.querySelector('button');
+    const music = control.querySelector('audio');
+    const status = control.querySelector<HTMLElement>('[role="status"]');
+    if (!button || !music || !status) continue;
+
+    function showError() {
+      if (!status || !button) return;
+      button.setAttribute('aria-pressed', 'false');
+      status.textContent = control.dataset.playbackError ?? '';
+      status.hidden = false;
+    }
+
+    button.hidden = false;
+    music.addEventListener('playing', () => button.setAttribute('aria-pressed', 'true'));
+    music.addEventListener('pause', () => button.setAttribute('aria-pressed', 'false'));
+    music.addEventListener('error', showError, true);
+
+    button.addEventListener('click', async () => {
+      status.hidden = true;
+      if (!music.paused) {
+        music.pause();
+        return;
+      }
+
+      if (music.error || music.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) music.load();
+      try {
+        await music.play();
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) showError();
+      }
+    });
+
+    document.addEventListener('play', (event) => {
+      if (event.target instanceof HTMLVideoElement && !event.target.muted) music.pause();
+    }, true);
+  }
+</script>
+
+<style>
+  .background-audio { position: relative; }
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: .3rem;
+    background: transparent;
+    color: var(--mist);
+  }
+  button span { font-size: 1.35rem; }
+  button:hover { color: var(--paper); }
+  button[aria-pressed="true"] { color: var(--gold); background: var(--panel); }
+  .audio-status {
+    position: absolute;
+    top: calc(100% + .35rem);
+    right: 0;
+    width: min(16rem, 70vw);
+    padding: .55rem .7rem;
+    border: 1px solid var(--metal);
+    border-radius: .3rem;
+    background: var(--deep);
+    color: var(--paper);
+    font-size: .85rem;
+  }
+  [hidden] { display: none; }
+</style>

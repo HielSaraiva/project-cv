@@ -4,6 +4,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import ChronoDemo from './ChronoDemo.astro';
 import GameDemo from './GameDemo.astro';
 import ResourceDemo from './ResourceDemo.astro';
+import BackgroundAudio from './BackgroundAudio.astro';
 
 interface Props {
   lang: 'pt' | 'en';
@@ -63,18 +64,21 @@ function shortName(chapter: (typeof chapters)[number]): string {
         <a class="masthead-index" href="#capitulos">{labels.chapters}</a>
         <a href="#contato">{labels.contact}</a>
       </nav>
-      <nav class="locale-switch" aria-label={labels.language}>
-        {(['pt', 'en'] as const).map((option) => (
-          <a
-            data-language={option === opposite ? option : undefined}
-            href={`/${option}/`}
-            lang={option === 'pt' ? 'pt-BR' : 'en'}
-            hreflang={option === 'pt' ? 'pt-BR' : 'en'}
-            aria-label={option === 'pt' ? 'Português' : 'English'}
-            aria-current={option === lang ? 'page' : undefined}
-          >{option === 'pt' ? 'PT' : 'EN'}</a>
-        ))}
-      </nav>
+      <div class="masthead-utilities">
+        <nav class="locale-switch" aria-label={labels.language}>
+          {(['pt', 'en'] as const).map((option) => (
+            <a
+              data-language={option === opposite ? option : undefined}
+              href={`/${option}/`}
+              lang={option === 'pt' ? 'pt-BR' : 'en'}
+              hreflang={option === 'pt' ? 'pt-BR' : 'en'}
+              aria-label={option === 'pt' ? 'Português' : 'English'}
+              aria-current={option === lang ? 'page' : undefined}
+            >{option === 'pt' ? 'PT' : 'EN'}</a>
+          ))}
+        </nav>
+        <BackgroundAudio lang={lang} />
+      </div>
     </div>
   </header>
 
