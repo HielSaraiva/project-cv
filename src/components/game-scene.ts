@@ -1,10 +1,14 @@
 type Point = { x: number; y: number };
 type HeadingMode = 'fixed' | 'guided';
-type FlightPhase = 'ready' | 'running' | 'paused' | 'reached' | 'exit';
+type FlightPhase = 'ready' | 'running' | 'paused' | 'reached';
+type Pulse = { position: Point; heading: Point; trail: Point[]; retarget: number; remaining: number };
 type Direction = 'left' | 'up' | 'down' | 'right';
 
 const width = 620;
 const height = 280;
+const launchInterval = 2;
+const pulseSpeed = 94;
+const pulseLifetime = 10;
 const launchPoint = { x: 70, y: 160 };
 const startShip = { x: 490, y: 82 };
 const points: Record<Direction, Point> = {
@@ -16,22 +20,20 @@ const points: Record<Direction, Point> = {
 
 const words = {
   pt: {
-    ready: 'Posicione a nave e inicie o pulso.',
-    running: 'Pulso em movimento. Experimente deslocar a nave.',
-    paused: 'Pulso pausado. Retome ou avance um passo.',
-    reached: 'O pulso alcançou a nave. Reinicie para testar outra rota.',
-    exit: 'O pulso saiu da cena. Reinicie para testar outro rumo.',
-    start: 'Iniciar pulso',
+    ready: 'Posicione a nave e inicie os disparos.',
+    running: 'Um pulso a cada dois segundos. Experimente deslocar a nave.',
+    paused: 'Disparos pausados. Retome ou avance um passo.',
+    reached: 'A nave foi atingida. Reinicie para testar outra rota.',
+    start: 'Iniciar disparos',
     pause: 'Pausar',
     resume: 'Retomar',
   },
   en: {
-    ready: 'Move the ship into position and start the pulse.',
-    running: 'The pulse is moving. Try moving the ship.',
-    paused: 'Pulse paused. Resume or advance one step.',
-    reached: 'The pulse reached the ship. Reset to test another path.',
-    exit: 'The pulse left the scene. Reset to test another heading.',
-    start: 'Start pulse',
+    ready: 'Move the ship into position and start firing.',
+    running: 'A pulse fires every two seconds. Try moving the ship.',
+    paused: 'Firing paused. Resume or advance one step.',
+    reached: 'The ship was hit. Reset to test another path.',
+    start: 'Start firing',
     pause: 'Pause',
     resume: 'Resume',
   },
@@ -48,18 +50,27 @@ function movePoint(position: Point, delta: Point, amount: number): Point {
   return { x: position.x + delta.x * amount, y: position.y + delta.y * amount };
 }
 
+function intersectsShip(from: Point, to: Point, ship: Point): boolean {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const projection = lengthSquared
+    ? ((ship.x - from.x) * dx + (ship.y - from.y) * dy) / lengthSquared
+    : 0;
+  const closest = movePoint(from, { x: dx, y: dy }, Math.max(0, Math.min(1, projection)));
+  return Math.hypot(closest.x - ship.x, closest.y - ship.y) <= 15;
+}
+
 class TrajectoryLab extends HTMLElement {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private mode: HeadingMode = 'guided';
   private phase: FlightPhase = 'ready';
   private ship = { ...startShip };
-  private pulse = { ...launchPoint };
-  private heading = unitVector(launchPoint, startShip);
-  private trail: Point[] = [];
+  private pulses: Pulse[] = [];
+  private untilNextShot = launchInterval;
   private frame = 0;
   private time = 0;
-  private retarget = 0;
   private pointer: number | null = null;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
   private cleanup: AbortController | null = null;
@@ -123,14 +134,16 @@ class TrajectoryLab extends HTMLElement {
     const button = this.querySelector<HTMLButtonElement>('[data-game-action="play"]');
     const step = this.querySelector<HTMLButtonElement>('[data-game-action="step"]');
     const status = this.querySelector<HTMLElement>('[data-game-status]');
-    const ended = this.phase === 'exit' || this.phase === 'reached';
+    const ended = this.phase === 'reached';
     const focused = document.activeElement;
     if (button) {
       button.disabled = ended || this.motion.matches;
       button.textContent = this.phase === 'running' ? strings.pause : this.phase === 'paused' ? strings.resume : strings.start;
     }
     if (step) step.disabled = ended || this.phase === 'running';
-    if (ended && (focused === button || focused === step)) {
+    const movement = [...this.querySelectorAll<HTMLButtonElement>('button[data-direction]')];
+    for (const control of movement) control.disabled = ended;
+    if (ended && (focused === button || focused === step || movement.some((control) => control === focused))) {
       this.querySelector<HTMLButtonElement>('[data-game-action="reset"]')?.focus({ preventScroll: true });
     }
     if (status) {
@@ -144,17 +157,15 @@ class TrajectoryLab extends HTMLElement {
   private reset() {
     cancelAnimationFrame(this.frame);
     this.ship = { ...startShip };
-    this.pulse = { ...launchPoint };
-    this.heading = unitVector(this.pulse, this.ship);
-    this.trail = [];
-    this.retarget = 0;
+    this.pulses = [];
+    this.untilNextShot = launchInterval;
     this.phase = 'ready';
     this.updateControls();
     this.draw();
   }
 
   private begin() {
-    if (this.phase === 'ready') this.heading = unitVector(this.pulse, this.ship);
+    if (this.phase === 'ready') this.firePulse();
   }
 
   private pause() {
@@ -193,7 +204,7 @@ class TrajectoryLab extends HTMLElement {
   };
 
   private togglePlayback() {
-    if (this.motion.matches || this.phase === 'reached' || this.phase === 'exit') return;
+    if (this.motion.matches || this.phase === 'reached') return;
     this.canvas?.focus({ preventScroll: true });
     if (this.phase === 'running') {
       this.pause();
@@ -215,7 +226,8 @@ class TrajectoryLab extends HTMLElement {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === ' ' && !this.motion.matches && this.phase !== 'reached' && this.phase !== 'exit') {
+    if (this.phase === 'reached') return;
+    if (event.key === ' ' && !this.motion.matches) {
       event.preventDefault();
       if (!event.repeat) this.togglePlayback();
       return;
@@ -227,7 +239,7 @@ class TrajectoryLab extends HTMLElement {
   };
 
   private onPointerDown = (event: PointerEvent) => {
-    if (event.button !== 0 || !this.canvas) return;
+    if (event.button !== 0 || !this.canvas || this.phase === 'reached') return;
     this.pointer = event.pointerId;
     this.canvas.setPointerCapture(event.pointerId);
     this.moveFromPointer(event);
@@ -251,8 +263,8 @@ class TrajectoryLab extends HTMLElement {
   }
 
   private setShip(point: Point) {
+    if (this.phase === 'reached') return;
     this.ship = { x: Math.max(20, Math.min(width - 20, point.x)), y: Math.max(20, Math.min(height - 20, point.y)) };
-    if (this.phase === 'ready') this.heading = unitVector(this.pulse, this.ship);
     this.draw();
   }
 
@@ -265,21 +277,87 @@ class TrajectoryLab extends HTMLElement {
     else this.updateControls();
   };
 
+  private firePulse() {
+    this.pulses.push({
+      position: launchPoint,
+      heading: unitVector(launchPoint, this.ship),
+      trail: [],
+      retarget: 0,
+      remaining: pulseLifetime,
+    });
+  }
+
   private advance(seconds: number) {
-    this.retarget += seconds;
-    if (this.mode === 'guided' && this.retarget >= .15) {
-      this.heading = unitVector(this.pulse, this.ship);
-      this.retarget %= .15;
+    // Split at a launch boundary so stepping and live playback use the same clock.
+    const timeBeforeNextShot = Math.min(seconds, this.untilNextShot);
+    if (this.advancePulses(timeBeforeNextShot)) return;
+    this.untilNextShot -= timeBeforeNextShot;
+    if (this.untilNextShot > 0) return;
+
+    this.firePulse();
+    const remainingStep = seconds - timeBeforeNextShot;
+    this.untilNextShot = launchInterval - remainingStep;
+    if (remainingStep > 0) this.advancePulses(remainingStep);
+  }
+
+  private advancePulses(seconds: number): boolean {
+    for (const pulse of this.pulses) {
+      pulse.retarget += seconds;
+      if (this.mode === 'guided' && pulse.retarget >= .15) {
+        pulse.heading = unitVector(pulse.position, this.ship);
+        pulse.retarget %= .15;
+      }
+
+      const previousTrailPoint = pulse.trail.at(-1);
+      if (!previousTrailPoint || Math.hypot(previousTrailPoint.x - pulse.position.x, previousTrailPoint.y - pulse.position.y) >= 7) {
+        pulse.trail.push(pulse.position);
+        if (pulse.trail.length > 85) pulse.trail.shift();
+      }
+
+      const destination = movePoint(pulse.position, pulse.heading, pulseSpeed * seconds);
+      const hit = intersectsShip(pulse.position, destination, this.ship);
+      pulse.position = destination;
+      pulse.remaining -= seconds;
+      if (hit) {
+        this.phase = 'reached';
+        return true;
+      }
     }
-    const speed = 94;
-    const previous = this.trail.at(-1);
-    if (!previous || Math.hypot(previous.x - this.pulse.x, previous.y - this.pulse.y) >= 7) {
-      this.trail.push(this.pulse);
-      if (this.trail.length > 85) this.trail.shift();
+
+    this.pulses = this.pulses.filter(({ position, remaining }) =>
+      remaining > 0 && position.x >= 0 && position.x <= width && position.y >= 0 && position.y <= height
+    );
+    return false;
+  }
+
+  private drawHeading(ctx: CanvasRenderingContext2D, from: Point, heading: Point, length: number) {
+    const projected = movePoint(from, heading, length);
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 6]);
+    ctx.strokeStyle = '#c5a378';
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(projected.x, projected.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  private drawPulse(ctx: CanvasRenderingContext2D, pulse: Pulse) {
+    this.drawHeading(ctx, pulse.position, pulse.heading, 62);
+    if (pulse.trail.length) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#b7956d';
+      ctx.beginPath();
+      ctx.moveTo(pulse.trail[0].x, pulse.trail[0].y);
+      for (const point of pulse.trail) ctx.lineTo(point.x, point.y);
+      ctx.lineTo(pulse.position.x, pulse.position.y);
+      ctx.stroke();
     }
-    this.pulse = movePoint(this.pulse, this.heading, seconds * speed);
-    if (Math.hypot(this.pulse.x - this.ship.x, this.pulse.y - this.ship.y) <= 15) this.phase = 'reached';
-    else if (this.pulse.x < 0 || this.pulse.x > width || this.pulse.y < 0 || this.pulse.y > height) this.phase = 'exit';
+
+    ctx.fillStyle = '#f5c982';
+    ctx.beginPath();
+    ctx.arc(pulse.position.x, pulse.position.y, 5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   private draw() {
@@ -291,32 +369,12 @@ class TrajectoryLab extends HTMLElement {
     for (let x = 30; x < width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
     for (let y = 20; y < height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
 
-    ctx.setLineDash([3, 6]);
-    const projected = movePoint(this.pulse, this.heading, this.phase === 'ready' ? 120 : 62);
-    ctx.strokeStyle = '#c5a378';
-    ctx.beginPath();
-    ctx.moveTo(this.pulse.x, this.pulse.y);
-    ctx.lineTo(projected.x, projected.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    if (this.trail.length) {
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#b7956d';
-      ctx.beginPath();
-      ctx.moveTo(this.trail[0].x, this.trail[0].y);
-      for (const point of this.trail) ctx.lineTo(point.x, point.y);
-      ctx.lineTo(this.pulse.x, this.pulse.y);
-      ctx.stroke();
-    }
-
     ctx.strokeStyle = '#e9bf82';
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(launchPoint.x, launchPoint.y, 13, 0, Math.PI * 2); ctx.stroke();
-    if (this.phase !== 'exit') {
-      ctx.fillStyle = '#f5c982';
-      ctx.beginPath(); ctx.arc(this.pulse.x, this.pulse.y, 5, 0, Math.PI * 2); ctx.fill();
-    }
+    if (this.phase === 'ready') this.drawHeading(ctx, launchPoint, unitVector(launchPoint, this.ship), 120);
+    for (const pulse of this.pulses) this.drawPulse(ctx, pulse);
+    if (this.phase === 'reached') return;
 
     ctx.save();
     ctx.translate(this.ship.x, this.ship.y);
