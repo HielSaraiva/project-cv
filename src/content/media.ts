@@ -5,7 +5,7 @@ function photo(name: string, width: number, height: number, caption: ReturnType<
 }
 
 function video(name: string, width: number, height: number, caption: ReturnType<typeof localized>, hasAudio = true) {
-  return { src: `/media/${name}.mp4`, poster: `/media/${name}-poster.webp`, width, height, caption, hasAudio };
+  return { src: `/media/${name}-integral.mp4`, poster: `/media/${name}-poster.webp`, width, height, caption, hasAudio };
 }
 
 export const media = {
@@ -17,18 +17,19 @@ export const media = {
       photo('obmep-2018', 1504, 1076, localized('OBMEP, menção honrosa', 'OBMEP, honorable mention'), localized('Certificado da 14ª OBMEP, de 2018', '2018 certificate from the 14th OBMEP')),
     ],
     videos: [
-      video('ifce-bancada', 480, 864, localized('Primeiros contatos com hardware no IFCE, na bancada do laboratório', 'Early hands-on work with hardware at an IFCE lab bench'), false),
+      video('ifce-bancada', 712, 1280, localized('Primeiros contatos com hardware no IFCE, na bancada do laboratório', 'Early hands-on work with hardware at an IFCE lab bench'), false),
     ],
   },
   jogo: {
     videos: [
-      video('jogo-gameplay', 960, 544, localized('Gravação da versão original do jogo, com a nave em ação', 'Gameplay footage from the original version, with the ship in action')),
+      video('jogo-gameplay', 1280, 726, localized('Gravação da versão original do jogo, com a nave em ação', 'Gameplay footage from the original version, with the ship in action')),
     ],
   },
   chronoair: {
     videos: [
       video('chronoair-demonstracao', 1280, 720, localized('Do controle remoto ao painel web: captura do sinal e acionamento do ar-condicionado', 'From the remote to the web dashboard: capturing the signal and switching on the air conditioner')),
-      video('chronoair-teste-led', 848, 478, localized('Teste do LED na bancada', 'LED test on the workbench')),
+      video('chronoair-teste-led', 1280, 722, localized('Teste do LED na bancada', 'LED test on the workbench'), false),
+      video('chronoair-prototipo', 1280, 720, localized('Registro adicional do ChronoAir', 'Additional ChronoAir footage')),
     ],
     photos: [
       photo('chronoair-protoboard', 1080, 608, localized('Primeiro circuito na protoboard', 'First breadboard circuit'), localized('ESP32 ligado a um LED vermelho e a um receptor infravermelho em uma protoboard', 'ESP32 wired to a red LED and an infrared receiver on a breadboard')),
