@@ -1,0 +1,74 @@
+name: Publish production
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-cv-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate release
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Use vMAJOR.MINOR.PATCH'; exit 1; }
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || { echo 'Release must point at the current main commit'; exit 1; }
+          test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag || { echo 'Create an annotated release tag'; exit 1; }
+          test -f package.json && test -f package-lock.json || { echo 'Application sources and lockfile are required before publishing'; exit 1; }
+          bash -n scripts/deploy-release.sh scripts/rollback-release.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate and build application
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+          test -s dist/pt/index.html
+          test -s dist/en/index.html
+          tar -czf site.tar.gz -C dist .
+      - name: Publish static release
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          RELEASE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]] || { echo 'Missing or invalid VPS_HOST'; exit 1; }
+          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo 'Missing or invalid VPS_USER'; exit 1; }
+          test "$VPS_USER" != root || { echo 'Use a dedicated non-root deployment user'; exit 1; }
+          test -n "$VPS_SSH_KEY" && test -n "$VPS_SSH_KNOWN_HOSTS"
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          trap 'rm -f "$HOME/.ssh/deploy_key"' EXIT
+          target="$VPS_USER@$VPS_HOST"
+          release="sha-$RELEASE_SHA"
+          deploy_root=${DEPLOY_ROOT:-/var/www/project-cv}
+          [[ "$deploy_root" =~ ^/(var/www|srv)/[a-zA-Z0-9/_-]+$ ]] || { echo 'Invalid DEPLOY_ROOT'; exit 1; }
+          incoming="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          options=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ConnectTimeout=15)
+          digest=$(sha256sum site.tar.gz | cut -d ' ' -f 1)
+          ssh "${options[@]}" "$target" "mkdir -p $deploy_root/incoming/$incoming"
+          scp "${options[@]}" site.tar.gz "$target:$deploy_root/incoming/$incoming/site.tar.gz"
+          ssh "${options[@]}" "$target" bash -s -- "$release" "$incoming" "$digest" "$deploy_root" < scripts/deploy-release.sh

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate deployment scripts
+        run: bash -n scripts/deploy-release.sh scripts/rollback-release.sh
+      - name: Detect application sources
+        id: application
+        run: |
+          if test -f package.json; then
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'exists=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Repository preparation only. Application validation starts when package.json is added.'
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.application.outputs.exists == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        if: steps.application.outputs.exists == 'true'
+        run: npm ci
+      - name: Check, test and build
+        if: steps.application.outputs.exists == 'true'
+        run: |
+          npm run check
+          npm test
+          npm run build
