@@ -1,0 +1,165 @@
+---
+import { media } from '../content/media';
+import type { ChapterId, Locale } from '../content/story';
+
+type LocalizedText = Readonly<Record<Locale, string>>;
+type ChapterPhoto = {
+  src: string;
+  width: number;
+  height: number;
+  caption: LocalizedText;
+  alt?: LocalizedText;
+};
+type ChapterVideo = ChapterPhoto & {
+  poster?: string;
+  tracks?: Partial<LocalizedText>;
+  hasAudio?: boolean;
+};
+type ChapterAssets = {
+  photos?: readonly ChapterPhoto[];
+  videos?: readonly ChapterVideo[];
+};
+interface Props {
+  chapterId: ChapterId;
+  lang: Locale;
+}
+
+const { chapterId, lang } = Astro.props;
+const catalogue: Partial<Record<ChapterId, ChapterAssets>> = media;
+const { photos = [], videos = [] } = catalogue[chapterId] ?? {};
+const titleId = `archive-${chapterId}`;
+const pt = lang === 'pt';
+const labels = pt
+  ? { title: 'Arquivo do capítulo', fallback: 'Abrir vídeo', openPhoto: 'Ampliar imagem', image: 'Abrir imagem em nova aba', captions: { pt: 'Português', en: 'Inglês' } }
+  : { title: 'Chapter archive', fallback: 'Open video', openPhoto: 'View larger image', image: 'Open image in a new tab', captions: { pt: 'Portuguese', en: 'English' } };
+
+function displayRatio({ width, height }: ChapterPhoto): string {
+  return `--asset-ratio: ${width / height}`;
+}
+---
+
+{(photos.length > 0 || videos.length > 0) && (
+  <section class="chapter-archive" aria-labelledby={titleId}>
+    <h3 id={titleId}>{labels.title}</h3>
+    {videos.length > 0 && (
+      <div class:list={['archive-filmstrip', videos.length > 1 && 'archive-paired']}>
+        {videos.map((asset, index) => {
+          const captionId = `film-${chapterId}-${index}`;
+          return (
+            <figure class="archive-film" style={displayRatio(asset)}>
+              <video
+                src={asset.src}
+                width={asset.width}
+                height={asset.height}
+                poster={asset.poster}
+                preload="none"
+                aria-labelledby={captionId}
+                controls
+                playsinline
+                muted={asset.hasAudio === false}
+                data-silent-video={asset.hasAudio === false ? "" : undefined}
+              >
+                {(['pt', 'en'] as const).map((locale) => {
+                  const src = asset.tracks?.[locale];
+                  return src && (
+                    <track
+                      kind="captions"
+                      src={src}
+                      srclang={locale === 'pt' ? 'pt-BR' : 'en'}
+                      label={labels.captions[locale]}
+                      default={locale === lang}
+                    />
+                  );
+                })}
+                <a href={asset.src}>{labels.fallback}: {asset.caption[lang]}</a>
+              </video>
+              <figcaption id={captionId}>{asset.caption[lang]}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    )}
+    {photos.length > 0 && (
+      <div class:list={['archive-photographs', photos.length > 1 && 'archive-paired']}>
+        {photos.map((asset) => (
+          <figure class="archive-photograph" style={displayRatio(asset)}>
+            {chapterId === 'origens' ? (
+              <a
+                class="archive-photo-link"
+                href={asset.src}
+                target="_blank"
+                rel="noopener"
+                aria-label={`${labels.openPhoto}: ${asset.caption[lang]} (${labels.image})`}
+              >
+                <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} loading="lazy" decoding="async" />
+                <span class="archive-photo-action" aria-hidden="true">{labels.openPhoto}</span>
+              </a>
+            ) : (
+              <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} loading="lazy" decoding="async" />
+            )}
+            <figcaption>{asset.caption[lang]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .chapter-archive {
+    min-width: 0;
+    margin-top: clamp(2rem, 5vw, 4.25rem);
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--metal);
+  }
+
+  h3 {
+    color: var(--paper);
+    font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+    margin-bottom: 1rem;
+  }
+
+  .archive-filmstrip,
+  .archive-photographs {
+    display: grid;
+    align-items: start;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+
+  .archive-filmstrip + .archive-photographs { margin-top: clamp(1rem, 3vw, 2rem); }
+
+  .archive-film,
+  .archive-photograph {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    justify-items: start;
+    gap: .55rem;
+  }
+
+  .archive-film { width: min(100%, calc(32rem * var(--asset-ratio)), 62rem); }
+  .archive-photograph { width: min(100%, calc(27rem * var(--asset-ratio)), 42rem); }
+
+  img,
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--asset-ratio);
+    object-fit: contain;
+    background: var(--deep);
+    border: 1px solid var(--metal);
+    border-radius: .4rem;
+  }
+
+  video:focus-visible { outline: .16rem solid var(--signal); outline-offset: .22rem; }
+
+  .archive-photo-link { display: block; width: 100%; border-radius: .4rem; text-decoration: none; }
+  .archive-photo-action { display: inline-flex; align-items: center; min-height: 2rem; font-size: .84rem; text-decoration: underline; color: var(--signal); }
+  .archive-photo-link:hover img { border-color: var(--signal); }
+  figcaption { color: var(--mist); font-size: .92rem; line-height: 1.45; max-width: 72ch; }
+
+  @media (min-width: 760px) {
+    .archive-paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
