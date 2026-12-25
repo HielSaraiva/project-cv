@@ -1,0 +1,184 @@
+---
+import { createChronoState } from '../lib/chrono';
+import { waveformPoints } from './chrono-presentation';
+
+interface Props {
+  lang: 'pt' | 'en';
+}
+
+const { lang } = Astro.props;
+const pt = lang === 'pt';
+const initial = createChronoState();
+const copy = pt
+  ? {
+      simulation: 'Simulação local',
+      title: 'Bancada ChronoAir',
+      description: 'Três comandos chegam juntos. Acompanhe a fila, do backend à emissão infravermelha.',
+      enqueue: 'Enviar 3 comandos',
+      advance: 'Avançar etapa',
+      reset: 'Reiniciar bancada',
+      queued: 'Fila',
+      processing: 'Processamento',
+      mqtt: 'Publicação MQTT',
+      esp32: 'Emissão IR',
+      delivered: 'Concluídos',
+      empty: 'Envie três comandos para iniciar o experimento.',
+      diagnostic: 'Sinal infravermelho',
+      diagnosticText: 'Alterne o filtro para comparar duas formas de onda fictícias.',
+      filter: 'Filtro IR',
+      noisy: 'Com ruído',
+      caption: 'Amostras ilustrativas, sem medições do hardware.',
+      noScript: 'Ative o JavaScript para operar a bancada.',
+    }
+  : {
+      simulation: 'Local simulation',
+      title: 'ChronoAir workbench',
+      description: 'Three commands arrive together. Follow the queue, from the backend to the infrared signal.',
+      enqueue: 'Send 3 commands',
+      advance: 'Advance step',
+      reset: 'Reset workbench',
+      queued: 'Queue',
+      processing: 'Processing',
+      mqtt: 'MQTT publish',
+      esp32: 'IR transmission',
+      delivered: 'Completed',
+      empty: 'Send three commands to start the experiment.',
+      diagnostic: 'Infrared signal',
+      diagnosticText: 'Toggle the filter to compare two simulated waveforms.',
+      filter: 'IR filter',
+      noisy: 'With noise',
+      caption: 'Illustrative samples, without hardware measurements.',
+      noScript: 'Enable JavaScript to operate the workbench.',
+    };
+
+const stations = [
+  { id: 'queued', title: 'RabbitMQ', detail: copy.queued },
+  { id: 'processing', title: 'Backend', detail: copy.processing },
+  { id: 'mqtt', title: 'HiveMQ', detail: copy.mqtt },
+  { id: 'esp32', title: 'ESP32', detail: copy.esp32 },
+];
+---
+
+<chrono-experiment class="bench" data-lang={lang} aria-labelledby="bench-heading">
+  <div class="bench-header">
+    <div>
+      <h3 id="bench-heading">{copy.title}</h3>
+      <p>{copy.description}</p>
+    </div>
+    <span class="simulation-indicator">{copy.simulation}</span>
+  </div>
+  <div class="bench-body">
+    <div class="bench-process">
+      <ol class="signal-flow">
+        {stations.map((station) => (
+          <li data-station={station.id}>
+            <span class="station-light" aria-hidden="true"></span>
+            <strong>{station.title}</strong>
+            <span>{station.detail}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="bench-readouts">
+        <span><strong data-queue-count>0</strong> {copy.queued}</span>
+        <span><strong data-completed-count>0</strong> {copy.delivered}</span>
+      </div>
+      <p class="bench-status" data-bench-status aria-live="polite">{copy.empty}</p>
+      <div class="bench-controls">
+        <button class="bench-button bench-primary" type="button" data-event="enqueue-batch" disabled>{copy.enqueue}</button>
+        <button class="bench-button" type="button" data-event="advance" disabled>{copy.advance}</button>
+        <button class="bench-button bench-quiet" type="button" data-event="reset" disabled>{copy.reset}</button>
+      </div>
+    </div>
+    <div class="bench-diagnostic">
+      <h4>{copy.diagnostic}</h4>
+      <p>{copy.diagnosticText}</p>
+      <figure class="signal-figure">
+        <svg class="signal-chart" viewBox="0 0 240 92" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <pattern id="ir-chart-grid" width="20" height="15.33" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 H 0 V 15.33" fill="none" stroke="currentColor" stroke-width="0.4" />
+            </pattern>
+          </defs>
+          <rect width="240" height="92" fill="url(#ir-chart-grid)" />
+          <polyline data-waveform points={waveformPoints(initial.irDiagnostic.samples)} />
+        </svg>
+        <figcaption>{copy.caption}</figcaption>
+      </figure>
+      <div class="diagnostic-controls">
+        <button class="bench-button filter-button" type="button" data-event="toggle-filter" aria-pressed="false" disabled>
+          <span class="filter-indicator" aria-hidden="true"></span>{copy.filter}
+        </button>
+        <span class="signal-state" data-signal-state aria-live="polite">{copy.noisy}</span>
+      </div>
+    </div>
+  </div>
+  <noscript><p class="bench-noscript">{copy.noScript}</p></noscript>
+</chrono-experiment>
+
+<script>
+  import { createChronoState, dispatchChrono, type ChronoEvent } from '../lib/chrono';
+  import { describeChrono, waveformPoints } from './chrono-presentation';
+
+  const validEvents = ['enqueue-batch', 'advance', 'reset', 'toggle-filter'] as const;
+
+  class ChronoExperiment extends HTMLElement {
+    private state = createChronoState();
+
+    connectedCallback() {
+      this.addEventListener('click', this.handleAction);
+      this.render();
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener('click', this.handleAction);
+    }
+
+    private handleAction = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>('button[data-event]');
+      const type = validEvents.find((candidate) => candidate === button?.dataset.event);
+      if (!button || button.disabled || !type) return;
+      this.state = dispatchChrono(this.state, { type } as ChronoEvent);
+      this.render();
+      if (button.disabled && (event.detail === 0 || document.activeElement === button)) {
+        const nextControl = type === 'enqueue-batch' ? 'advance' : 'enqueue-batch';
+        this.querySelector<HTMLButtonElement>(`button[data-event="${nextControl}"]`)?.focus({ preventScroll: true });
+      }
+    };
+
+    private render() {
+      const state = this.state;
+      const lang = this.dataset.lang === 'en' ? 'en' : 'pt';
+      const filtered = state.irDiagnostic.filterEnabled;
+      const stage = state.activeCommand?.stage ?? (state.queuedCommands.length ? 'queued' : '');
+      for (const station of this.querySelectorAll<HTMLElement>('[data-station]')) {
+        station.toggleAttribute('data-active', station.dataset.station === stage);
+        if (station.dataset.station === stage) station.setAttribute('aria-current', 'step');
+        else station.removeAttribute('aria-current');
+      }
+      this.setText('[data-bench-status]', describeChrono(state, lang));
+      this.setText('[data-queue-count]', String(state.queuedCommands.length));
+      this.setText('[data-completed-count]', String(state.completedCommands.length));
+      this.setText('[data-signal-state]', filtered ? (lang === 'pt' ? 'Filtrado' : 'Filtered') : (lang === 'pt' ? 'Com ruído' : 'With noise'));
+      this.querySelector('[data-waveform]')?.setAttribute('points', waveformPoints(state.irDiagnostic.samples));
+      this.toggleAttribute('data-filtered', filtered);
+      for (const button of this.querySelectorAll<HTMLButtonElement>('button[data-event]')) {
+        const action = button.dataset.event;
+        button.disabled =
+          (action === 'advance' && !stage) ||
+          (action === 'reset' && !state.events.length && !filtered) ||
+          (action === 'enqueue-batch' && state.queuedCommands.length > 9);
+        if (action === 'toggle-filter') button.setAttribute('aria-pressed', String(filtered));
+      }
+    }
+
+    private setText(selector: string, value: string) {
+      const element = this.querySelector(selector);
+      if (element && element.textContent !== value) element.textContent = value;
+    }
+  }
+
+  if (!customElements.get('chrono-experiment')) {
+    customElements.define('chrono-experiment', ChronoExperiment);
+  }
+</script>

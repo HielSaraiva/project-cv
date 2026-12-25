@@ -1,0 +1,89 @@
+---
+interface Props { lang: 'pt' | 'en' }
+
+const { lang } = Astro.props;
+const pt = lang === 'pt';
+const labels = pt
+  ? {
+      title: 'Laboratório de trajetória',
+      description: 'Mude a posição da nave para ver a diferença entre uma direção fixa e um pulso que recalcula o rumo.',
+      modes: 'Rumo do pulso',
+      fixed: 'Fixo',
+      guided: 'Perseguidor',
+      controls: 'Use as setas com a cena focada, arraste a nave ou use os botões de direção.',
+      canvas: 'Cena com a nave e o pulso',
+      start: 'Iniciar pulso',
+      pause: 'Pausar',
+      resume: 'Retomar',
+      step: 'Avançar um passo',
+      reset: 'Reiniciar',
+      movement: 'Mover a nave',
+      state: 'Posicione a nave e inicie o pulso.',
+      note: 'Releitura interativa da mecânica, com ilustração própria.',
+      noScript: 'Ative o JavaScript para testar a trajetória.',
+      directions: ['Esquerda', 'Cima', 'Baixo', 'Direita'],
+    }
+  : {
+      title: 'Trajectory lab',
+      description: 'Move the ship to compare a fixed heading with a pulse that recalculates its direction.',
+      modes: 'Pulse heading',
+      fixed: 'Fixed',
+      guided: 'Tracking',
+      controls: 'Use the arrow keys when the scene has focus, drag the ship or use the direction buttons.',
+      canvas: 'Scene showing the ship and pulse',
+      start: 'Start pulse',
+      pause: 'Pause',
+      resume: 'Resume',
+      step: 'Advance one step',
+      reset: 'Reset',
+      movement: 'Move the ship',
+      state: 'Move the ship into position and start the pulse.',
+      note: 'An interactive interpretation of the mechanic, with original art.',
+      noScript: 'Enable JavaScript to try the trajectory.',
+      directions: ['Left', 'Up', 'Down', 'Right'],
+    };
+const controls = ['left', 'up', 'down', 'right'] as const;
+---
+
+<trajectory-lab class="trajectory" data-lang={lang} aria-labelledby="trajectory-heading">
+  <div class="trajectory-head">
+    <div>
+      <h3 id="trajectory-heading">{labels.title}</h3>
+      <p>{labels.description}</p>
+    </div>
+    <fieldset class="trajectory-mode" disabled data-mode-group>
+      <legend>{labels.modes}</legend>
+      <label><input type="radio" name="pulse-mode" value="fixed" /> <span>{labels.fixed}</span></label>
+      <label><input type="radio" name="pulse-mode" value="guided" checked /> <span>{labels.guided}</span></label>
+    </fieldset>
+  </div>
+  <div class="trajectory-stage">
+    <canvas width="620" height="280" tabindex="0" aria-label={labels.canvas} aria-describedby="trajectory-instructions">
+      {labels.description}
+    </canvas>
+  </div>
+  <p class="trajectory-note">{labels.note}</p>
+  <div class="trajectory-controls">
+    <div class="trajectory-action-group">
+      <button type="button" class="bench-button bench-primary" data-game-action="play" disabled>{labels.start}</button>
+      <button type="button" class="bench-button" data-game-action="step" disabled>{labels.step}</button>
+      <button type="button" class="bench-button bench-quiet" data-game-action="reset" disabled>{labels.reset}</button>
+    </div>
+    <div class="trajectory-dpad" role="group" aria-label={labels.movement}>
+      {controls.map((direction, index) => (
+        <button type="button" class="bench-button" data-direction={direction} aria-label={labels.directions[index]} title={labels.directions[index]} disabled>
+          <span class={`direction-arrow direction-${direction}`} aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="trajectory-readout">
+    <p id="trajectory-instructions">{labels.controls}</p>
+    <p data-game-status aria-live="polite">{labels.state}</p>
+  </div>
+  <noscript><p class="trajectory-note">{labels.noScript}</p></noscript>
+</trajectory-lab>
+
+<script>
+  import './game-scene';
+</script>
