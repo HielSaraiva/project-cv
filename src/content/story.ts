@@ -153,7 +153,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'ChronoAir was still in development when I earned an internship at LAPADA, the Laboratory of Applied Research and Development in Automation. From July to October 2025, I worked at the lab while finishing my capstone. My focus during the internship was making the ESP32 reconnect automatically to Wi-Fi and the MQTT broker. I also rebuilt the web interface with Bootstrap to make it responsive and easier to use, and used Chart.js to build interactive dashboards.',
           'From the lab, I moved into industry. In November 2025, I started an internship at Eletra Energy Solutions in AMI Systems R&D. I worked on Java and Spring integration tests using JUnit, Testcontainers and Mockito in SAGA-based microservices. To validate new releases, I deployed and updated Java systems in QA, including ORCA, the proprietary Meter Data Collection (MDC) system from Eletra and the Hexing Group, and configured its services and test meters. I also validated REST, SOAP and FTP/SFTP integrations, and documented the microservices workflow for new developers. I also tracked meter availability and database growth to help diagnose incidents.',
-          'After a year and a month at Eletra, I moved into a permanent position at Instituto Gridtech — Inovação e Tecnologia em Pesquisa e Desenvolvimento, which is affiliated with Eletra. This reflected the effort I put into my internship.',
+          'After a year and a month at Eletra, I moved into a permanent position at Gridtech Institute — Innovation and Technology in Research and Development, an institute affiliated with Eletra. This reflected the effort I put into my internship.',
         ],
       },
       {
