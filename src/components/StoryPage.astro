@@ -69,6 +69,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
         <details class="masthead-projects" data-projects>
           <summary>{labels.projects}</summary>
           <div class="masthead-projects-panel">
+            <a href="#chronoair">ChronoAir</a>
             <a href="#resource">ReSource</a>
           </div>
         </details>
@@ -219,11 +220,12 @@ function shortName(chapter: (typeof chapters)[number]): string {
       pinned = !pinned;
       projects.open = pinned;
     });
-    const projectLink = projects.querySelector('a');
-    projectLink?.addEventListener('click', () => {
-      closeProjects();
-      projectsSummary.focus({ preventScroll: true });
-    });
+    for (const projectLink of projects.querySelectorAll('a')) {
+      projectLink.addEventListener('click', () => {
+        closeProjects();
+        projectsSummary.focus({ preventScroll: true });
+      });
+    }
     projects.addEventListener('focusout', (event) => {
       if (!(event.relatedTarget instanceof Node) || !projects.contains(event.relatedTarget)) closeProjects();
     });
