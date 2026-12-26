@@ -1,15 +1,20 @@
 name: project-cv
 services:
   nginx:
-    image: nginx:1.28-alpine
+    image: ${IMAGE:?Set IMAGE to the GHCR digest in /projects/project-cv/.env}
     restart: unless-stopped
     network_mode: host
     volumes:
-      - /projects/project-cv:/projects/project-cv:ro
       - /var/www/acme:/var/www/acme:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
-      # Start with http.conf, then switch this file to https.conf after issuance.
-      - ./nginx/active.conf:/etc/nginx/conf.d/default.conf:ro
+      - /projects/project-cv/tls:/etc/nginx/project-tls:ro
+      - ./nginx/image.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/_health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging:
       driver: json-file
       options:

@@ -18,7 +18,6 @@ const pt = lang === 'pt';
 const opposite = pt ? 'en' : 'pt';
 const labels = pt
   ? {
-      role: 'Backend, infraestrutura, IoT e sistemas embarcados',
       chapters: 'Capítulos',
       navigation: 'Navegação principal',
       home: 'Voltar ao início',
@@ -35,7 +34,6 @@ const labels = pt
       short: { origens: 'Origens', jogo: 'O jogo', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Experiência', portfolio: 'Portfólio' },
     }
   : {
-      role: 'Backend, infrastructure, IoT and embedded systems',
       chapters: 'Chapters',
       navigation: 'Main navigation',
       home: 'Back to the start',
@@ -57,11 +55,11 @@ function shortName(chapter: (typeof chapters)[number]): string {
 }
 ---
 
-<SiteLayout lang={lang} title={`Hiel Saraiva — ${labels.role}`} description={intro.summary}>
+<SiteLayout lang={lang} title={`Hiel Saraiva — ${intro.position}`} description={intro.summary}>
   <a class="skip-link" href="#conteudo">{labels.skip}</a>
   <header class="masthead">
     <div class="site-shell masthead-inner">
-      <a class="wordmark" href="#inicio" aria-label={`Hiel Saraiva · ${labels.home}`}><img src="/favicon.svg" width="28" height="28" alt="" /><span>Hiel Saraiva</span></a>
+      <a class="wordmark" href="#inicio" aria-label={`Hiel Saraiva · ${labels.home}`}><img src="/favicon-h-v2.svg" width="28" height="28" alt="" /><span>Hiel Saraiva</span></a>
       <nav class="masthead-navigation" aria-label={labels.navigation}>
         <a class="masthead-index" href="#capitulos">{labels.chapters}</a>
         <a href="#contato">{labels.contact}</a>
@@ -89,10 +87,10 @@ function shortName(chapter: (typeof chapters)[number]): string {
     <section class="cover" id="inicio" aria-labelledby="cover-title">
       <figure class="cover-plate">
         <picture>
-          <source media="(max-width: 700px)" srcset="/art/chronoair-prototypes-mobile.webp" />
+          <source media="(max-width: 700px)" srcset="/art/chronoair-prototypes-mobile-v2.webp" />
           <img
             class="cover-art"
-            src="/art/chronoair-prototypes.webp"
+            src="/art/chronoair-prototypes-v2.webp"
             alt=""
             width="1672"
             height="941"
@@ -104,9 +102,9 @@ function shortName(chapter: (typeof chapters)[number]): string {
       </figure>
       <div class="site-shell cover-body">
         <div class="cover-text">
-          <p class="cover-kicker">{pt ? 'Mapa da minha trajetória' : 'A map of my journey'}</p>
+          <p class="cover-kicker">{intro.title}</p>
           <h1 id="cover-title">Hiel <span>Saraiva</span></h1>
-          <p class="cover-discipline">{intro.title}</p>
+          <p class="cover-discipline">{intro.position}</p>
           <p class="cover-summary">{intro.summary}</p>
           <div class="cover-actions">
             <a class="action-link ts-button" href="#origens">
@@ -184,43 +182,25 @@ function shortName(chapter: (typeof chapters)[number]): string {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]')];
   const language = document.querySelector<HTMLAnchorElement>('[data-language]');
   const languagePath = language ? `/${language.dataset.language}/` : '';
-  const cover = document.getElementById('inicio');
-  let activeHash = '';
-  let explicitSection = '';
+  const header = document.querySelector<HTMLElement>('.masthead');
+  const contact = document.getElementById('contato');
+  const chapterIndex = document.getElementById('capitulos');
+  const sections = [chapterIndex, ...chapters, contact].filter((section) => section !== null);
+  let activeHash: string | null = null;
 
-  function syncHash() {
-    const hash = location.hash;
-    explicitSection = hash && document.getElementById(hash.slice(1)) ? hash : '';
-    if (explicitSection) setCurrent(explicitSection);
-    else currentFromScroll();
-  }
-
-  // A deep link owns the selection while fonts and layout settle. User
-  // scrolling hands selection back to the viewport.
-  function releaseExplicitSection() {
-    explicitSection = '';
-  }
-
-  window.addEventListener('wheel', releaseExplicitSection, { passive: true });
-  window.addEventListener('touchmove', releaseExplicitSection, { passive: true });
-  window.addEventListener('pointerdown', (event) => {
-    if (event.target === document.documentElement) releaseExplicitSection();
-  });
-  window.addEventListener('keydown', (event) => {
-    const control = event.target instanceof Element && event.target.closest('button, input, select, textarea, [contenteditable], canvas');
-    if (!control && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
-      releaseExplicitSection();
+  function refreshActiveSection() {
+    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+    const readingLine = Math.max(headerBottom, window.innerHeight * 0.35);
+    let hash = '';
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top > readingLine) break;
+      hash = `#${section.id}`;
     }
-  });
-  document.addEventListener('focusin', (event) => {
-    const section = event.target instanceof Element && event.target.closest<HTMLElement>('[data-chapter]');
-    if (section && `#${section.id}` !== explicitSection && explicitSection) {
-      releaseExplicitSection();
-      setCurrent(`#${section.id}`);
+    if (contact && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      hash = '#contato';
     }
-  });
 
-  function setCurrent(hash: string) {
+    if (hash === activeHash) return;
     activeHash = hash;
     for (const link of links) {
       if (link.hash === hash) link.setAttribute('aria-current', 'location');
@@ -229,33 +209,25 @@ function shortName(chapter: (typeof chapters)[number]): string {
     if (language) language.href = `${languagePath}${hash}`;
   }
 
-  function currentFromScroll() {
-    if (!cover || explicitSection) return;
-    const threshold = Math.round(window.innerHeight * 0.35);
-    let section = '';
-    for (const chapter of chapters) {
-      if (chapter.getBoundingClientRect().top <= threshold) section = `#${chapter.id}`;
-      else break;
-    }
-    const contact = document.getElementById('contato');
-    if (contact && contact.getBoundingClientRect().top <= threshold) section = '#contato';
-    if (section !== activeHash) setCurrent(section);
-  }
+  // An arriving deep link anchors immediately, even when in-page links scroll smoothly.
+  const arrival = document.getElementById(location.hash.slice(1));
+  if (arrival) arrival.scrollIntoView({ behavior: 'instant', block: 'start' });
+  refreshActiveSection();
 
-  syncHash();
   let scrollScheduled = false;
-  window.addEventListener('scroll', () => {
+  function scheduleActiveSection() {
     if (scrollScheduled) return;
     scrollScheduled = true;
     window.requestAnimationFrame(() => {
       scrollScheduled = false;
-      currentFromScroll();
+      refreshActiveSection();
     });
-  }, { passive: true });
-  window.addEventListener('hashchange', syncHash);
-  window.addEventListener('resize', currentFromScroll, { passive: true });
+  }
 
-  const header = document.querySelector<HTMLElement>('.masthead');
+  window.addEventListener('scroll', scheduleActiveSection, { passive: true });
+  window.addEventListener('resize', scheduleActiveSection, { passive: true });
+  window.addEventListener('hashchange', scheduleActiveSection);
+  window.addEventListener('pageshow', scheduleActiveSection);
   const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   const feedback = new WeakMap<HTMLElement, Animation>();
 

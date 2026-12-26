@@ -11,7 +11,7 @@ type Chapter = {
 };
 
 type Story = {
-  intro: { title: string; summary: string };
+  intro: { title: string; position: string; summary: string };
   chapters: readonly Chapter[];
 };
 
@@ -26,7 +26,8 @@ export const stories: Record<Locale, Story> = {
   pt: {
     intro: {
       title: 'De um PC desmontado a sistemas conectados',
-      summary: 'Minha formação em Engenharia de Computação no IFCE Fortaleza conecta software e sistemas embarcados. Gosto de entender o caminho inteiro entre um comando e o que ele faz no mundo.',
+      position: 'Analista de Sistemas Jr no Instituto Gridtech',
+      summary: 'Trabalho com Java e Spring em sistemas AMI e medição inteligente. Estudo Engenharia de Computação no IFCE Fortaleza.',
     },
     chapters: [
       {
@@ -104,7 +105,8 @@ export const stories: Record<Locale, Story> = {
   en: {
     intro: {
       title: 'From a PC in pieces to connected systems',
-      summary: 'My background in Computer Engineering at IFCE Fortaleza connects software and embedded systems. I like tracing what happens from the moment a command is sent to the moment it changes something in the real world.',
+      position: 'Junior Systems Analyst at Instituto Gridtech',
+      summary: 'I work with Java and Spring on AMI systems and smart metering. I study Computer Engineering at IFCE Fortaleza.',
     },
     chapters: [
       {
