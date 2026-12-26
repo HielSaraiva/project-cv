@@ -6,7 +6,11 @@ site_domain=hiel.dev
 site_root=/projects/project-cv
 compose=$site_root/infra/compose.yaml
 started=$SECONDS
-section() { printf '\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n%s\n' "$1"; }
+bold='' cyan='' green='' yellow='' red='' reset=''
+if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && [ -z "${NO_COLOR:-}" ]; then
+  bold=$'\033[1m'; cyan=$'\033[36m'; green=$'\033[32m'; yellow=$'\033[33m'; red=$'\033[31m'; reset=$'\033[0m'
+fi
+section() { printf '\n%s━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n%s%s%s\n' "$cyan" "$bold" "$1" "$reset"; }
 bar() { awk -v used="$1" -v total="$2" 'BEGIN {p=total>0?100*used/total:0; n=int(p/5); printf "%5.1f%% [",p; for(i=0;i<20;i++)printf i<n?"█":"░"; printf "]"}'; }
 service() { printf '%-28s %s\n' "$1" "$(systemctl is-active "$1" 2>/dev/null || true)"; }
 printf 'Project CV — Diagnóstico da VPS\nData: %s · Host: %s\n' "$(date --iso-8601=seconds)" "$(hostname)"
@@ -45,18 +49,29 @@ printf '\nPróxima renovação agendada:\n'
 systemctl list-timers --all --no-pager '*certbot*'
 section 'Containers e Nginx'
 if command -v docker >/dev/null && [ -r "$compose" ]; then
-  docker compose -f "$compose" ps
-  docker compose -f "$compose" exec -T nginx nginx -t </dev/null
+  compose_options=(-f "$compose")
+  if [ -f "$site_root/.env" ]; then compose_options=(--env-file "$site_root/.env" "${compose_options[@]}"); fi
+  docker compose "${compose_options[@]}" ps
+  docker compose "${compose_options[@]}" exec -T nginx nginx -t </dev/null
 else printf 'Docker ou compose indisponível\n'; fi
-section 'Versão ativa e HTTPS local'
+section 'Imagem Docker e versão ativa'
+if command -v docker >/dev/null; then
+  docker inspect project-cv-nginx-1 --format 'Imagem: {{.Config.Image}} · Status: {{.State.Status}} {{if .State.Health}}· health: {{.State.Health.Status}}{{end}}' 2>/dev/null || true
+fi
+if [ -r "$site_root/.env" ]; then
+  sed -n '/^IMAGE=/p;/^VERSION=/p;/^REVISION=/p' "$site_root/.env"
+else printf 'Sem .env de imagem; implantação estática legada.\n'; fi
+section 'Artefatos anteriores e HTTPS local'
 printf 'Compose: %s\n' "$compose"
 if [ -L "$site_root/current" ]; then
   printf 'Release: %s\n' "$(readlink -f "$site_root/current")"
   du -shL "$site_root/current" 2>/dev/null || true
 else printf 'Nenhuma release ativa\n'; fi
-for host in "$site_ip" "$site_domain"; do
+for host in "$site_ip" "$site_domain" "www.$site_domain"; do
   for locale in pt en; do
-    curl --silent --show-error --max-time 8 --output /dev/null \
+    options=()
+    if [ "$host" != "$site_ip" ] && [ -s "$site_root/tls/origin-ca.pem" ]; then options+=(--cacert "$site_root/tls/origin-ca.pem"); fi
+    curl "${options[@]}" --silent --show-error --max-time 8 --output /dev/null \
       --connect-to "$host:443:127.0.0.1:443" \
       --write-out "$host/$locale HTTP %{http_code} · TLS %{ssl_verify_result}\n" "https://$host/$locale/" || true
   done
@@ -72,5 +87,11 @@ for host in "$site_ip" "$site_domain"; do
     printf 'Dias restantes (aproximados): %s\n' "$(((epoch-$(date +%s))/86400))"
   else printf 'Certificado ausente ou ilegível; execute com sudo.\n'; fi
 done
+section 'Certificado de origem Cloudflare (apex/www)'
+origin_cert="$site_root/tls/hiel.dev.pem"
+if [ -r "$origin_cert" ]; then
+  openssl x509 -in "$origin_cert" -noout -issuer -dates -ext subjectAltName
+  printf 'Trust de origem: %s (clientes públicos acessam pelo proxy Cloudflare)\n' "$site_root/tls/origin-ca.pem"
+else printf 'Origin CA ausente; consulte Nginx para o certificado em uso.\n'; fi
 section 'Concluído'
 printf 'Fim: %s · duração: %ss\n' "$(date --iso-8601=seconds)" "$((SECONDS-started))"

@@ -39,3 +39,9 @@ jobs:
           npm run check
           npm test
           npm run build
+      - name: Validate Docker deployment
+        if: steps.application.outputs.exists == 'true'
+        run: |
+          IMAGE=ghcr.io/hielsaraiva/project-cv:ci docker compose -f infra/compose.yaml config --quiet
+          docker build -f infra/Dockerfile --build-arg VERSION=ci --build-arg REVISION="$GITHUB_SHA" -t project-cv:ci .
+          docker run --rm --entrypoint sh project-cv:ci -c 'test -s /usr/share/nginx/html/pt/index.html && test -s /usr/share/nginx/html/en/index.html'

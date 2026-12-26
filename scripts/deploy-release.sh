@@ -1,53 +1,65 @@
 #!/usr/bin/env bash
+# Root-owned deployment helper, installed by the infrastructure operator.
 set -euo pipefail
-
-# Run over SSH as the non-root deployment user. Provisioning owns /projects/project-cv.
-release=${1:?release required}
-incoming=${2:?incoming identifier required}
-digest=${3:?artifact checksum required}
-[[ "$release" =~ ^sha-[a-f0-9]{40}$ ]]
-[[ "$incoming" =~ ^[0-9]+-[0-9]+$ ]]
-[[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-test "$(id -u)" != 0
-root=${4:-/projects/project-cv}
-[[ "$root" =~ ^/(projects|var/www|srv)/[a-zA-Z0-9/_-]+$ ]]
+image=${1:?GHCR image digest required}
+version=${2:?version required}
+revision=${3:?commit required}
+[[ "$image" =~ ^ghcr\.io/hielsaraiva/project-cv@sha256:[a-f0-9]{64}$ ]]
+[[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ "$revision" =~ ^[a-f0-9]{40}$ ]]
+test "$(id -u)" = 0
+root=/projects/project-cv
 cd "$root"
 exec 9>deploy.lock
 flock -x 9
-archive="$root/incoming/$incoming/site.tar.gz"
-printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --status
-mkdir -p releases
-destination="$root/releases/$release"
-if test -e "$destination"; then
-  test "$(cat "$destination/.artifact-sha256")" = "$digest"
-else
-  temporary=$(mktemp -d "$root/releases/.pending.XXXXXX")
-  trap 'test -z "${temporary:-}" || rm -rf -- "$temporary"' EXIT
-  tar -xzf "$archive" --no-same-owner --no-same-permissions -C "$temporary"
-  test -s "$temporary/pt/index.html"
-  test -s "$temporary/en/index.html"
-  printf '%s\n' "$digest" > "$temporary/.artifact-sha256"
-  find "$temporary" -type d -exec chmod 755 {} +
-  find "$temporary" -type f -exec chmod 644 {} +
-  mv "$temporary" "$destination"
-  temporary=''
-fi
-
-previous=$(readlink current || true)
-ln -s "releases/$release" ".current-$incoming"
-mv -Tf ".current-$incoming" current
-if ! curl --fail --silent --show-error --retry 2 --max-time 15 --connect-to 147.15.57.137:443:127.0.0.1:443 https://147.15.57.137/pt/ >/dev/null ||
-   ! curl --fail --silent --show-error --retry 2 --max-time 15 --connect-to 147.15.57.137:443:127.0.0.1:443 https://147.15.57.137/en/ >/dev/null ||
-   ! curl --fail --silent --show-error --max-time 15 --connect-to hiel.dev:443:127.0.0.1:443 https://hiel.dev/pt/ >/dev/null ||
-   ! curl --fail --silent --show-error --max-time 15 --connect-to hiel.dev:443:127.0.0.1:443 https://hiel.dev/en/ >/dev/null; then
-  if test -n "$previous"; then
-    ln -s "$previous" ".rollback-$incoming"
-    mv -Tf ".rollback-$incoming" current
-  else
-    rm -f current
+# All executable/configuration paths are operator-owned, never uploaded by CI.
+compose="$root/infra/compose.image.yaml"
+archive="$root/deploy-history/$(date +%Y%m%dT%H%M%S)-$$"
+mkdir -p "$archive"
+cp infra/compose.yaml "$archive/compose.yaml"
+if test -f .env; then cp .env "$archive/env"; fi
+printf 'IMAGE=%s\nVERSION=%s\nREVISION=%s\n' "$image" "$version" "$revision" > "$archive/candidate.env"
+chmod 600 "$archive/candidate.env"
+docker compose --env-file "$archive/candidate.env" -f "$compose" config --quiet
+# Public GHCR package: no registry credential is persisted on the VPS.
+docker compose --env-file "$archive/candidate.env" -f "$compose" pull nginx
+actual=$(docker image inspect "$image" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
+test "$actual" = "$revision" || { echo 'Image revision mismatch' >&2; exit 1; }
+docker run --rm --entrypoint nginx -v "$root/infra/nginx/image.conf:/etc/nginx/conf.d/default.conf:ro" -v /etc/letsencrypt:/etc/letsencrypt:ro -v "$root/tls:/etc/nginx/project-tls:ro" "$image" -t
+promoted=false
+restore() {
+  local status=$?
+  trap - ERR
+  if $promoted; then
+    cp "$archive/compose.yaml" infra/compose.yaml
+    if test -f "$archive/env"; then cp "$archive/env" .env; else rm -f .env; fi
+    if test -f .env; then
+      docker compose --env-file .env -f infra/compose.yaml up -d nginx
+    else
+      docker compose -f infra/compose.yaml up -d nginx
+    fi
+    echo "Release failed; restored configuration from $archive" >&2
   fi
-  echo 'Health check failed; previous release restored (or first release unpublished).' >&2
-  exit 1
-fi
-printf 'Published %s\n' "$release"
-# Retain previous releases and incoming artifacts for an explicit retention policy.
+  exit "$status"
+}
+trap restore ERR
+promoted=true
+install -m 600 "$archive/candidate.env" .env.next
+mv .env.next .env
+cp "$compose" infra/compose.yaml
+docker compose --env-file .env -f infra/compose.yaml up -d nginx
+for attempt in {1..20}; do
+  state=$(docker inspect project-cv-nginx-1 --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}')
+  test "$state" != healthy || break
+  sleep 2
+done
+test "$state" = healthy
+for host in 147.15.57.137 hiel.dev www.hiel.dev; do
+  options=()
+  if test "$host" != 147.15.57.137 && test -s tls/origin-ca.pem; then options+=(--cacert "$root/tls/origin-ca.pem"); fi
+  for locale in pt en; do
+    curl --fail --silent --show-error --retry 2 --max-time 15 "${options[@]}" --connect-to "$host:443:127.0.0.1:443" "https://$host/$locale/" >/dev/null
+  done
+done
+trap - ERR
+printf 'Published %s %s (%s); previous state retained at %s\n' "$version" "$revision" "$image" "$archive"
