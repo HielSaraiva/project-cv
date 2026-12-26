@@ -26,8 +26,8 @@ export const stories: Record<Locale, Story> = {
   pt: {
     intro: {
       title: 'De um PC desmontado a sistemas conectados',
-      position: 'Analista de Sistemas Jr no Instituto Gridtech',
-      summary: 'Trabalho com Java e Spring em sistemas AMI e medição inteligente. Estudo Engenharia de Computação no IFCE Fortaleza.',
+      position: 'Analista de Sistemas Jr',
+      summary: 'Trabalho com Java e Spring em sistemas AMI e medição inteligente. Sou graduado em Engenharia de Computação pelo IFCE, campus Fortaleza.',
     },
     chapters: [
       {
@@ -105,8 +105,8 @@ export const stories: Record<Locale, Story> = {
   en: {
     intro: {
       title: 'From a PC in pieces to connected systems',
-      position: 'Junior Systems Analyst at Instituto Gridtech',
-      summary: 'I work with Java and Spring on AMI systems and smart metering. I study Computer Engineering at IFCE Fortaleza.',
+      position: 'Junior Systems Analyst',
+      summary: 'I work with Java and Spring on AMI systems and smart metering. I hold a degree in Computer Engineering from IFCE’s Fortaleza campus.',
     },
     chapters: [
       {
