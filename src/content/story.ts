@@ -26,8 +26,8 @@ export const stories: Record<Locale, Story> = {
   pt: {
     intro: {
       title: 'De um PC desmontado a sistemas conectados',
-      position: 'Analista de Sistemas Jr no Instituto Gridtech',
-      summary: 'Trabalho com Java e Spring em sistemas AMI e medição inteligente. Estudo Engenharia de Computação no IFCE Fortaleza.',
+      position: 'Analista de Sistemas Jr',
+      summary: 'Trabalho com Java e Spring em sistemas AMI e medição inteligente. Sou graduado em Engenharia de Computação pelo IFCE, campus Fortaleza.',
     },
     chapters: [
       {
@@ -38,7 +38,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'Fiz o ensino médio no Colégio 7 de Setembro, em Fortaleza. Gostava de instalar programas, jogar e desmontar meu PC para descobrir como ele funcionava. Também hospedava servidores locais de jogos para jogar com meus amigos. A Olimpíada Brasileira de Robótica me aproximou da programação.',
           'Essa curiosidade também me levou às olimpíadas. Em 2018, conquistei bronze nacional na modalidade teórica da OBR, prata no Canguru, bronze na OBA e menção honrosa na OBMEP. Depois do ensino médio, fiz três anos de cursinho ITA/IME no C7S e mais um no Farias Brito, resolvendo problemas que exigiam insistência e raciocínio.',
-          'Durante a preparação, fui aprovado duas vezes na AFA, uma na EFOMM e duas em Engenharia Elétrica na Unicamp pelas vagas olímpicas. Também fui aprovado em Engenharia Civil, Mecânica e de Computação no IFCE e avancei pelas etapas iniciais do ITA e do IME em várias ocasiões.',
+          'Durante a preparação, fui aprovado duas vezes na AFA, duas na EFOMM e duas em Engenharia Elétrica na Unicamp pelas vagas olímpicas. Também fui aprovado em Engenharia Civil, Mecânica e de Computação no IFCE e avancei pelas etapas iniciais do ITA e do IME em várias ocasiões.',
           'Foi em 2023.1 que entrei em Engenharia de Computação no IFCE, campus Fortaleza. Ali passei da curiosidade de abrir uma máquina para a vontade de construir sistemas que ligassem software e hardware.',
         ],
       },
@@ -105,8 +105,8 @@ export const stories: Record<Locale, Story> = {
   en: {
     intro: {
       title: 'From a PC in pieces to connected systems',
-      position: 'Junior Systems Analyst at Instituto Gridtech',
-      summary: 'I work with Java and Spring on AMI systems and smart metering. I study Computer Engineering at IFCE Fortaleza.',
+      position: 'Junior Systems Analyst',
+      summary: 'I work with Java and Spring on AMI systems and smart metering. I hold a degree in Computer Engineering from IFCE’s Fortaleza campus.',
     },
     chapters: [
       {
@@ -117,7 +117,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'I attended high school at Colégio 7 de Setembro in Fortaleza. I liked installing software, playing games and taking my PC apart to understand how it worked. I also hosted local game servers to play with friends. The Brazilian Robotics Olympiad introduced me to programming.',
           'That curiosity also drew me to academic competitions. In 2018, I earned a national bronze medal in the theoretical category of OBR, silver in Canguru, bronze in OBA and an honorable mention in OBMEP. After high school, I spent three years in ITA/IME preparatory classes at C7S and another year at Farias Brito, working through problems that required persistence and reasoning.',
-          'During those years, I passed the AFA entrance process twice and EFOMM once, and was admitted twice to Electrical Engineering at Unicamp through its Olympiad admission route. I also gained admission to Civil, Mechanical and Computer Engineering at IFCE and progressed through the initial stages of ITA and IME entrance exams on several occasions.',
+          'During those years, I passed the entrance exams for AFA and EFOMM twice each, and was admitted twice to Electrical Engineering at Unicamp through its Olympiad admission route. I also gained admission to Civil, Mechanical and Computer Engineering at IFCE and progressed through the initial stages of ITA and IME entrance exams on several occasions.',
           'I eventually started studying Computer Engineering at IFCE in Fortaleza in the first semester of 2023. I went from wanting to open up a machine to wanting to build systems that connect software and hardware.',
         ],
       },
@@ -153,7 +153,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'ChronoAir was still in development when I earned an internship at LAPADA, the Laboratory of Applied Research and Development in Automation. From July to October 2025, I worked at the lab while finishing my capstone. My focus during the internship was making the ESP32 reconnect automatically to Wi-Fi and the MQTT broker. I also rebuilt the web interface with Bootstrap to make it responsive and easier to use, and used Chart.js to build interactive dashboards.',
           'From the lab, I moved into industry. In November 2025, I started an internship at Eletra Energy Solutions in AMI Systems R&D. I worked on Java and Spring integration tests using JUnit, Testcontainers and Mockito in SAGA-based microservices. To validate new releases, I deployed and updated Java systems in QA, including ORCA, the proprietary Meter Data Collection (MDC) system from Eletra and the Hexing Group, and configured its services and test meters. I also validated REST, SOAP and FTP/SFTP integrations, and documented the microservices workflow for new developers. I also tracked meter availability and database growth to help diagnose incidents.',
-          'After a year and a month at Eletra, I moved into a permanent position at Instituto Gridtech — Inovação e Tecnologia em Pesquisa e Desenvolvimento, which is affiliated with Eletra. This reflected the effort I put into my internship.',
+          'After a year and a month at Eletra, I moved into a permanent position at Gridtech Institute — Innovation and Technology in Research and Development, an institute affiliated with Eletra. This reflected the effort I put into my internship.',
         ],
       },
       {
