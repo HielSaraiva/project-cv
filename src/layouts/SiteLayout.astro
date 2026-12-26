@@ -8,6 +8,9 @@ interface Props {
 }
 
 const { lang, title, description } = Astro.props;
+const origin = 'https://hiel.dev';
+const canonical = `${origin}/${lang}/`;
+const socialImage = `${origin}/art/chronoair-prototypes-v2.webp`;
 ---
 
 <!doctype html>
@@ -20,8 +23,14 @@ const { lang, title, description } = Astro.props;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="alternate" hreflang="pt-BR" href="/pt/" />
-    <link rel="alternate" hreflang="en" href="/en/" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={`${origin}/pt/`} />
+    <link rel="alternate" hreflang="en" href={`${origin}/en/`} />
+    <link rel="alternate" hreflang="x-default" href={`${origin}/pt/`} />
     <link rel="icon" href="/favicon-h-v2.ico" sizes="16x16 32x32" />
     <link rel="icon" href="/favicon-h-v2.svg" type="image/svg+xml" sizes="any" />
     <script is:inline>
