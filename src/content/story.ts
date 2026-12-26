@@ -38,7 +38,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'Fiz o ensino médio no Colégio 7 de Setembro, em Fortaleza. Gostava de instalar programas, jogar e desmontar meu PC para descobrir como ele funcionava. Também hospedava servidores locais de jogos para jogar com meus amigos. A Olimpíada Brasileira de Robótica me aproximou da programação.',
           'Essa curiosidade também me levou às olimpíadas. Em 2018, conquistei bronze nacional na modalidade teórica da OBR, prata no Canguru, bronze na OBA e menção honrosa na OBMEP. Depois do ensino médio, fiz três anos de cursinho ITA/IME no C7S e mais um no Farias Brito, resolvendo problemas que exigiam insistência e raciocínio.',
-          'Durante a preparação, fui aprovado duas vezes na AFA, uma na EFOMM e duas em Engenharia Elétrica na Unicamp pelas vagas olímpicas. Também fui aprovado em Engenharia Civil, Mecânica e de Computação no IFCE e avancei pelas etapas iniciais do ITA e do IME em várias ocasiões.',
+          'Durante a preparação, fui aprovado duas vezes na AFA, duas na EFOMM e duas em Engenharia Elétrica na Unicamp pelas vagas olímpicas. Também fui aprovado em Engenharia Civil, Mecânica e de Computação no IFCE e avancei pelas etapas iniciais do ITA e do IME em várias ocasiões.',
           'Foi em 2023.1 que entrei em Engenharia de Computação no IFCE, campus Fortaleza. Ali passei da curiosidade de abrir uma máquina para a vontade de construir sistemas que ligassem software e hardware.',
         ],
       },
@@ -117,7 +117,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'I attended high school at Colégio 7 de Setembro in Fortaleza. I liked installing software, playing games and taking my PC apart to understand how it worked. I also hosted local game servers to play with friends. The Brazilian Robotics Olympiad introduced me to programming.',
           'That curiosity also drew me to academic competitions. In 2018, I earned a national bronze medal in the theoretical category of OBR, silver in Canguru, bronze in OBA and an honorable mention in OBMEP. After high school, I spent three years in ITA/IME preparatory classes at C7S and another year at Farias Brito, working through problems that required persistence and reasoning.',
-          'During those years, I passed the AFA entrance process twice and EFOMM once, and was admitted twice to Electrical Engineering at Unicamp through its Olympiad admission route. I also gained admission to Civil, Mechanical and Computer Engineering at IFCE and progressed through the initial stages of ITA and IME entrance exams on several occasions.',
+          'During those years, I passed the entrance exams for AFA and EFOMM twice each, and was admitted twice to Electrical Engineering at Unicamp through its Olympiad admission route. I also gained admission to Civil, Mechanical and Computer Engineering at IFCE and progressed through the initial stages of ITA and IME entrance exams on several occasions.',
           'I eventually started studying Computer Engineering at IFCE in Fortaleza in the first semester of 2023. I went from wanting to open up a machine to wanting to build systems that connect software and hardware.',
         ],
       },
