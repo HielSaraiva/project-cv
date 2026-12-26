@@ -4,5 +4,7 @@ case "${RENEWED_LINEAGE:-}" in
  /etc/letsencrypt/live/147.15.57.137|/etc/letsencrypt/live/hiel.dev) ;;
  *) exit 0 ;;
 esac
-/usr/bin/docker compose -f /projects/project-cv/infra/compose.yaml exec -T nginx nginx -t </dev/null
-/usr/bin/docker compose -f /projects/project-cv/infra/compose.yaml exec -T nginx nginx -s reload </dev/null
+set -- -f /projects/project-cv/infra/compose.yaml
+if [ -f /projects/project-cv/.env ]; then set -- --env-file /projects/project-cv/.env "$@"; fi
+/usr/bin/docker compose "$@" exec -T nginx nginx -t </dev/null
+/usr/bin/docker compose "$@" exec -T nginx nginx -s reload </dev/null

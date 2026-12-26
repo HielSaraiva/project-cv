@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: project-cv-production
@@ -44,33 +45,43 @@ jobs:
           npm run build
           test -s dist/pt/index.html
           test -s dist/en/index.html
-          tar -czf site.tar.gz -C dist .
-      - name: Publish static release
+
+      - name: Log in to GHCR
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and publish versioned image
+        id: image
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          repository=ghcr.io/hielsaraiva/project-cv
+          revision=$(git rev-parse HEAD)
+          docker build -f infra/Dockerfile --build-arg VERSION="$VERSION" --build-arg REVISION="$revision" -t "$repository:$VERSION" -t "$repository:sha-$revision" .
+          docker push "$repository:$VERSION"
+          docker push "$repository:sha-$revision"
+          digest=$(docker inspect "$repository:$VERSION" --format '{{index .RepoDigests 0}}')
+          [[ "$digest" =~ ^ghcr.io/hielsaraiva/project-cv@sha256:[a-f0-9]{64}$ ]]
+          echo "reference=$digest" >> "$GITHUB_OUTPUT"
+      - name: Deploy image by immutable digest
         env:
           VPS_HOST: ${{ vars.VPS_HOST }}
-          DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          IMAGE: ${{ steps.image.outputs.reference }}
+          VERSION: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$VPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]] || { echo 'Missing or invalid VPS_HOST'; exit 1; }
-          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo 'Missing or invalid VPS_USER'; exit 1; }
-          test "$VPS_USER" != root || { echo 'Use a dedicated non-root deployment user'; exit 1; }
+          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] && test "$VPS_USER" != root
           test -n "$VPS_SSH_KEY" && test -n "$VPS_SSH_KNOWN_HOSTS"
           umask 077
           mkdir -p "$HOME/.ssh"
           printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/deploy_key"
           printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           trap 'rm -f "$HOME/.ssh/deploy_key"' EXIT
-          target="$VPS_USER@$VPS_HOST"
-          release="sha-$(git rev-parse HEAD)"
-          deploy_root=${DEPLOY_ROOT:-/projects/project-cv}
-          [[ "$deploy_root" =~ ^/(projects|var/www|srv)/[a-zA-Z0-9/_-]+$ ]] || { echo 'Invalid DEPLOY_ROOT'; exit 1; }
-          incoming="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          options=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ConnectTimeout=15)
-          digest=$(sha256sum site.tar.gz | cut -d ' ' -f 1)
-          ssh "${options[@]}" "$target" "mkdir -p $deploy_root/incoming/$incoming"
-          scp "${options[@]}" site.tar.gz "$target:$deploy_root/incoming/$incoming/site.tar.gz"
-          ssh "${options[@]}" "$target" bash -s -- "$release" "$incoming" "$digest" "$deploy_root" < scripts/deploy-release.sh
+          revision=$(git rev-parse HEAD)
+          ssh -i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" "sudo -n /usr/local/lib/project-cv/deploy-image.sh '$IMAGE' '$VERSION' '$revision'"
