@@ -19,6 +19,8 @@ const opposite = pt ? 'en' : 'pt';
 const labels = pt
   ? {
       chapters: 'Capítulos',
+      projects: 'Projetos',
+      visitResource: 'Visitar site do ReSource',
       navigation: 'Navegação principal',
       home: 'Voltar ao início',
       start: 'Começar a história',
@@ -35,6 +37,8 @@ const labels = pt
     }
   : {
       chapters: 'Chapters',
+      projects: 'Projects',
+      visitResource: 'Visit the ReSource website',
       navigation: 'Main navigation',
       home: 'Back to the start',
       start: 'Start the story',
@@ -62,7 +66,13 @@ function shortName(chapter: (typeof chapters)[number]): string {
       <a class="wordmark" href="#inicio" aria-label={`Hiel Saraiva · ${labels.home}`}><img src="/favicon-h-v2.svg" width="28" height="28" alt="" /><span>Hiel Saraiva</span></a>
       <nav class="masthead-navigation" aria-label={labels.navigation}>
         <a class="masthead-index" href="#capitulos">{labels.chapters}</a>
-        <a href="#contato">{labels.contact}</a>
+        <details class="masthead-projects" data-projects>
+          <summary>{labels.projects}</summary>
+          <div class="masthead-projects-panel">
+            <a href="#resource">ReSource</a>
+          </div>
+        </details>
+        <a class="masthead-contact" href="#contato">{labels.contact}</a>
       </nav>
       <div class="masthead-utilities">
         <nav class="locale-switch" aria-label={labels.language}>
@@ -148,6 +158,9 @@ function shortName(chapter: (typeof chapters)[number]): string {
                 <div class="chapter-prose">
                   {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
                   {chapter.id === 'experiencia' && <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/hielsaraiva/">{labels.experience}<span class="mini-arrow" aria-hidden="true"></span></a>}
+                  {chapter.id === 'resource' && <div class="chapter-site-link">
+                    <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://resource.hiel.dev/">{labels.visitResource}<span class="mini-arrow" aria-hidden="true"></span></a>
+                  </div>}
                   {chapter.href && <a class="source-link" target="_blank" rel="noopener noreferrer" href={chapter.href} aria-label={`${labels.source}: ${shortName(chapter)}`}>{labels.source}<span class="mini-arrow" aria-hidden="true"></span></a>}
                 </div>
               </div>
@@ -183,6 +196,47 @@ function shortName(chapter: (typeof chapters)[number]): string {
   const language = document.querySelector<HTMLAnchorElement>('[data-language]');
   const languagePath = language ? `/${language.dataset.language}/` : '';
   const header = document.querySelector<HTMLElement>('.masthead');
+  const projects = document.querySelector<HTMLDetailsElement>('[data-projects]');
+  const projectsSummary = projects?.querySelector('summary');
+  if (projects && projectsSummary) {
+    let pinned = false;
+
+    const closeProjects = () => {
+      pinned = false;
+      projects.open = false;
+    };
+
+    projects.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') projects.open = true;
+    });
+    projects.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse' && !pinned && !projects.contains(document.activeElement)) {
+        closeProjects();
+      }
+    });
+    projectsSummary.addEventListener('click', (event) => {
+      event.preventDefault();
+      pinned = !pinned;
+      projects.open = pinned;
+    });
+    const projectLink = projects.querySelector('a');
+    projectLink?.addEventListener('click', () => {
+      closeProjects();
+      projectsSummary.focus({ preventScroll: true });
+    });
+    projects.addEventListener('focusout', (event) => {
+      if (!(event.relatedTarget instanceof Node) || !projects.contains(event.relatedTarget)) closeProjects();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (event.target instanceof Node && !projects.contains(event.target)) closeProjects();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !projects.open) return;
+      if (projects.contains(document.activeElement)) projectsSummary.focus();
+      closeProjects();
+    });
+  }
+
   const contact = document.getElementById('contato');
   const chapterIndex = document.getElementById('capitulos');
   const sections = [chapterIndex, ...chapters, contact].filter((section) => section !== null);
