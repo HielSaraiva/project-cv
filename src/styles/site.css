@@ -112,6 +112,38 @@ p { max-width: 68ch; }
 .masthead-navigation a, .locale-switch a { text-decoration: none; }
 .masthead-navigation a { display: flex; align-items: center; min-height: 44px; color: var(--mist); }
 .masthead-navigation a:hover { color: var(--paper); }
+.masthead-projects { position: relative; }
+.masthead-projects summary {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  color: var(--mist);
+  cursor: pointer;
+}
+.masthead-projects summary::-webkit-details-marker { display: none; }
+.masthead-projects summary::after {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  margin-top: -.2rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.masthead-projects[open] summary, .masthead-projects summary:hover { color: var(--paper); }
+.masthead-projects summary:focus-visible { outline: .16rem solid var(--signal); outline-offset: .25rem; }
+.masthead-projects-panel {
+  position: absolute;
+  inset: 100% auto auto 0;
+  min-width: 9rem;
+  padding: .25rem;
+  background: var(--deep);
+  border: 1px solid var(--metal);
+  border-radius: .4rem;
+}
+.masthead-projects-panel a { padding-inline: .75rem; border-radius: .25rem; }
+.masthead-projects-panel a:focus-visible, .masthead-projects-panel a:hover { background: var(--active-surface); }
 .locale-switch { justify-content: flex-end; gap: .2rem; }
 .locale-switch a {
   display: grid;
@@ -409,7 +441,7 @@ p { max-width: 68ch; }
   .wordmark { margin-right: auto; }
   .locale-switch a { min-width: 44px; min-height: 44px; }
   .masthead-index { display: none !important; }
-  .masthead-navigation a { font-size: .93rem; }
+  .masthead-navigation :is(a, summary) { font-size: .93rem; }
   .cover { display: flex; flex-direction: column; min-height: 0; }
   .cover-body { order: -1; padding-block: 2.85rem 1.25rem; }
   .cover h1 { font-size: clamp(3.05rem, 10.7vw, 5.25rem); line-height: .94; }
@@ -434,16 +466,16 @@ p { max-width: 68ch; }
   .endplate nav { margin: 1rem 0 .4rem; }
 }
 
-@media (max-width: 380px) {
-  .masthead-inner { gap: 0 .5rem; }
-}
-
 @media (max-width: 460px) {
-  .masthead-navigation { display: none; }
+  .masthead-navigation .masthead-contact { display: none; }
   .masthead-inner { flex-wrap: nowrap; width: calc(100% - 1.5rem); gap: .3rem; }
   .masthead-utilities, .locale-switch { gap: 0; }
   .wordmark { gap: .35rem; font-size: 1rem; }
   .wordmark img { width: 1.35rem; }
+}
+
+@media (max-width: 400px) {
+  .wordmark span { display: none; }
 }
 
 @media (max-width: 500px) {
