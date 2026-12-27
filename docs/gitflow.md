@@ -56,7 +56,7 @@ Antes da primeira release, é necessário ter:
 
 - Aplicação implementada e compilável, com lockfile de dependências versionado.
 - Verificações funcionais e visuais concluídas, incluindo PT/EN, celular e movimento reduzido.
-- Fotos, vídeos, currículo e contato final revisados; trilha recuperada e validada.
+- Fotos, vídeos, currículo e contato final revisados.
 - VPS preparada, acesso de deploy configurado e certificado com renovação testada.
 - Secrets e variáveis exigidos pelo workflow configurados no GitHub.
 - Procedimento de retorno à release anterior conferido.
