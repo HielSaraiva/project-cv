@@ -4,7 +4,6 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import ChronoDemo from './ChronoDemo.astro';
 import GameDemo from './GameDemo.astro';
 import ResourceDemo from './ResourceDemo.astro';
-import BackgroundAudio from './BackgroundAudio.astro';
 import ChapterMedia from './ChapterMedia.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -69,8 +68,11 @@ function shortName(chapter: (typeof chapters)[number]): string {
         <details class="masthead-projects" data-projects>
           <summary>{labels.projects}</summary>
           <div class="masthead-projects-panel">
-            <a href="#chronoair">ChronoAir</a>
-            <a href="#resource">ReSource</a>
+            <a class="compact-shortcut" href="#capitulos">{labels.chapters}</a>
+            {chapters.filter(({ id }) => ['jogo', 'chronoair', 'experiencia', 'resource'].includes(id)).map(chapter => (
+              <a href={`#${chapter.id}`}>{shortName(chapter)}</a>
+            ))}
+            <a class="compact-shortcut" href="#contato">{labels.contact}</a>
           </div>
         </details>
         <a class="masthead-contact" href="#contato">{labels.contact}</a>
@@ -89,9 +91,9 @@ function shortName(chapter: (typeof chapters)[number]): string {
           ))}
         </nav>
         <ThemeToggle lang={lang} />
-        <BackgroundAudio lang={lang} />
       </div>
     </div>
+    <div class="reading-progress" aria-hidden="true"></div>
   </header>
 
   <main id="conteudo" tabindex="-1">
@@ -256,8 +258,11 @@ function shortName(chapter: (typeof chapters)[number]): string {
       hash = '#contato';
     }
 
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    header?.style.setProperty('--read', String(Math.min(1, Math.max(0, scrollY / Math.max(1, distance)))));
     if (hash === activeHash) return;
     activeHash = hash;
+    for (const chapter of chapters) chapter.toggleAttribute('data-current', hash === '#' + chapter.id);
     for (const link of links) {
       if (link.hash === hash) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -310,6 +315,24 @@ function shortName(chapter: (typeof chapters)[number]): string {
     }
   }
 
+  // Keep all content available before observation, including deep links.
+  if ('IntersectionObserver' in window) {
+    const arrivals = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        arrivals.unobserve(entry.target);
+        if (allowMotion.matches && entry.boundingClientRect.top > 0) {
+          entry.target.animate([
+            { opacity: .55, transform: 'translateY(18px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        }
+      }
+    });
+    document.querySelectorAll('.archive-film, .archive-photograph, .bench, .trajectory, .donation')
+      .forEach(element => arrivals.observe(element));
+  }
+
   const motion = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
   if (motion.matches) {
     void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
@@ -318,6 +341,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
       media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.to('.cover-art', {
           yPercent: 7,
+          scale: 1.065,
           ease: 'none',
           scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: .8 },
         });

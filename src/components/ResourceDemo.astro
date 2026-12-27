@@ -92,7 +92,14 @@ const initial = createDonationState();
       const counts = { available: state.availableUnits, reserved: state.reservedUnits, received: state.donatedUnits };
       for (const [key, value] of Object.entries(counts)) {
         const element = demo.querySelector<HTMLElement>(`[data-total="${key}"]`);
-        if (element) element.textContent = String(value);
+        if (!element || element.textContent === String(value)) continue;
+        element.textContent = String(value);
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          element.animate(
+            [{ color: 'var(--gold)', translate: '0 -3px' }, { translate: '0 0' }],
+            { duration: 440, easing: 'ease-out' },
+          );
+        }
       }
       units.forEach((unit, i) => {
         unit.dataset.unit = i < counts.received ? 'received' : i < counts.received + counts.reserved ? 'reserved' : 'available';
