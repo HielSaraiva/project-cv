@@ -53,6 +53,12 @@ const labels = pt
       short: { origens: 'Origins', jogo: 'The game', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Experience', portfolio: 'Portfolio' },
     };
 
+const projectsMenu = [
+  { id: 'jogo', detail: pt ? 'Java e libGDX' : 'Java and libGDX', icon: 'M8 6h8q4 0 5 6l1 5q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-5q1-6 5-6ZM6 11h4M8 9v4m7-1h.2m2-2h.2' },
+  { id: 'chronoair', detail: pt ? 'Backend e IoT' : 'Backend and IoT', icon: 'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3' },
+  { id: 'resource', detail: pt ? 'Backend e infraestrutura' : 'Backend and infrastructure', icon: 'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5' },
+] as const;
+
 function shortName(chapter: (typeof chapters)[number]): string {
   return labels.short[chapter.id as keyof typeof labels.short] ?? chapter.title;
 }
@@ -66,15 +72,24 @@ function shortName(chapter: (typeof chapters)[number]): string {
       <nav class="masthead-navigation" aria-label={labels.navigation}>
         <a class="masthead-index" href="#capitulos">{labels.chapters}</a>
         <details class="masthead-projects" data-projects>
-          <summary>{labels.projects}</summary>
+          <summary><span class="wide-label">{labels.projects}</span><span class="compact-label">Menu</span></summary>
           <div class="masthead-projects-panel">
-            <a class="compact-shortcut" href="#capitulos">{labels.chapters}</a>
-            {chapters.filter(({ id }) => ['jogo', 'chronoair', 'experiencia', 'resource'].includes(id)).map(chapter => (
-              <a href={`#${chapter.id}`}>{shortName(chapter)}</a>
+            <span class="compact-label menu-heading">{labels.projects}</span>
+            {projectsMenu.map(({ id, detail, icon }) => (
+              <a class="project-link" href={`#${id}`} data-chapter-link>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
+                <span><strong>{labels.short[id]}</strong><small>{detail}</small></span>
+                <span class="mini-arrow" aria-hidden="true"></span>
+              </a>
             ))}
-            <a class="compact-shortcut" href="#contato">{labels.contact}</a>
+            <div class="menu-shortcuts">
+              <a href="#capitulos">{labels.chapters}</a>
+              <a href="#experiencia">{labels.short.experiencia}</a>
+              <a href="#contato">{labels.contact}</a>
+            </div>
           </div>
         </details>
+        <a class="masthead-experience" href="#experiencia">{labels.short.experiencia}</a>
         <a class="masthead-contact" href="#contato">{labels.contact}</a>
       </nav>
       <div class="masthead-utilities">
