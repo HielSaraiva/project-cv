@@ -2,7 +2,7 @@
 
 Portfólio documental de Hiel Saraiva, graduado em Engenharia de Computação pelo IFCE e Analista de Sistemas Jr. A trajetória passa pelas olimpíadas, pelo primeiro jogo em equipe, pelo ChronoAir, pela experiência profissional e pelo ReSource. [Português](https://hiel.dev/pt/) · [English](https://hiel.dev/en/)
 
-A história avança pela rolagem, com arte original em pixel art, fotos e vídeos. O site tem temas claro e escuro, trilha com controle no cabeçalho e navegação bilíngue que mantém o capítulo. Os três laboratórios são simulações locais para experimentar trajetórias, mensageria e reservas de estoque.
+A história avança pela rolagem, com arte original em pixel art, fotos e vídeos. O site tem temas claro e escuro e navegação bilíngue que mantém o capítulo. Os três laboratórios são simulações locais para experimentar trajetórias, mensageria e reservas de estoque.
 
 ## Desenvolvimento
 

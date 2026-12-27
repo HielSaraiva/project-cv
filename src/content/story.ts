@@ -74,7 +74,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'O ChronoAir ainda estava em desenvolvimento quando consegui um estágio no LAPADA, o Laboratório de Pesquisa e Desenvolvimento Aplicado em Automação. De julho a outubro de 2025, trabalhei no laboratório enquanto avançava na reta final do TCC. No estágio, meu foco foi fazer o ESP32 se reconectar automaticamente ao Wi-Fi e ao broker MQTT. Também refiz a interface web com Bootstrap, tornando-a responsiva e mais fácil de usar, e usei Chart.js para criar dashboards interativos.',
           'Do laboratório, passei para a indústria. Em novembro de 2025, comecei um estágio na Eletra Energy Solutions, em P&D de Sistemas AMI. Trabalhei com testes de integração em Java e Spring, usando JUnit, Testcontainers e Mockito em microsserviços com SAGA. Para validar novas versões, implantei e atualizei em QA sistemas Java como o ORCA, o sistema proprietário de coleta de dados de medidores (Meter Data Collection, MDC) da Eletra e do Grupo Hexing, e configurei seus serviços e os medidores de teste. Além disso, validei integrações REST, SOAP e FTP/SFTP e documentei o fluxo de microsserviços para novos desenvolvedores. Também acompanhei a disponibilidade dos medidores e o crescimento das bases para ajudar a diagnosticar incidentes.',
-          'Depois de um ano e um mês na Eletra, fui efetivado no Instituto Gridtech — Inovação e Tecnologia em Pesquisa e Desenvolvimento, ligado à Eletra. Essa efetivação foi um reflexo do meu empenho durante o estágio.',
+          'Depois de um ano e dois meses na Eletra, fui efetivado no Instituto Gridtech — Inovação e Tecnologia em Pesquisa e Desenvolvimento, ligado à Eletra. Essa efetivação foi um reflexo do meu empenho durante o estágio.',
         ],
       },
       {
@@ -153,7 +153,7 @@ export const stories: Record<Locale, Story> = {
         paragraphs: [
           'ChronoAir was still in development when I earned an internship at LAPADA, the Laboratory of Applied Research and Development in Automation. From July to October 2025, I worked at the lab while finishing my capstone. My focus during the internship was making the ESP32 reconnect automatically to Wi-Fi and the MQTT broker. I also rebuilt the web interface with Bootstrap to make it responsive and easier to use, and used Chart.js to build interactive dashboards.',
           'From the lab, I moved into industry. In November 2025, I started an internship at Eletra Energy Solutions in AMI Systems R&D. I worked on Java and Spring integration tests using JUnit, Testcontainers and Mockito in SAGA-based microservices. To validate new releases, I deployed and updated Java systems in QA, including ORCA, the proprietary Meter Data Collection (MDC) system from Eletra and the Hexing Group, and configured its services and test meters. I also validated REST, SOAP and FTP/SFTP integrations, and documented the microservices workflow for new developers. I also tracked meter availability and database growth to help diagnose incidents.',
-          'After a year and a month at Eletra, I moved into a permanent position at Gridtech Institute — Innovation and Technology in Research and Development, an institute affiliated with Eletra. This reflected the effort I put into my internship.',
+          'After one year and two months at Eletra, I moved into a permanent position at Gridtech Institute — Innovation and Technology in Research and Development, an institute affiliated with Eletra. This reflected the effort I put into my internship.',
         ],
       },
       {
