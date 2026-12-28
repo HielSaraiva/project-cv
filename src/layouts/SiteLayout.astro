@@ -1,5 +1,7 @@
 ---
+import { profiles, identity, fullName } from '../content/career';
 import '../styles/site.css';
+import { stories } from '../content/story';
 
 interface Props {
   lang: 'pt' | 'en';
@@ -10,7 +12,14 @@ interface Props {
 const { lang, title, description } = Astro.props;
 const origin = 'https://hiel.dev';
 const canonical = `${origin}/${lang}/`;
-const socialImage = `${origin}/art/chronoair-prototypes-v2.webp`;
+const person = { '@type':'Person', '@id':origin+'/#hiel', name:fullName, url:canonical, jobTitle:profiles[lang].role || undefined,
+  worksFor:profiles[lang].company ? {'@type':'Organization',name:profiles[lang].company} : undefined,
+  knowsAbout:profiles[lang].skills,
+  sameAs:[identity.github,identity.linkedin] };
+const graph = { '@context':'https://schema.org','@graph':[person,...stories[lang].chapters.filter(c=>c.href).map(c=>({
+  '@type':'SoftwareSourceCode', name:c.title, url:canonical+'#'+c.id, codeRepository:c.href, description:c.summary, author:{'@id':person['@id']}
+}))]};
+const socialImage = `${origin}/social-${lang}.jpg`;
 ---
 
 <!doctype html>
@@ -20,6 +29,10 @@ const socialImage = `${origin}/art/chronoair-prototypes-v2.webp`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10191d" />
     <meta name="description" content={description} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replaceAll('<','\\u003c')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -34,6 +47,7 @@ const socialImage = `${origin}/art/chronoair-prototypes-v2.webp`;
     <link rel="icon" href="/favicon-h-v2.ico" sizes="16x16 32x32" />
     <link rel="icon" href="/favicon-h-v2.svg" type="image/svg+xml" sizes="any" />
     <script is:inline>
+
       try {
         if (localStorage.getItem('project-cv:theme') === 'light') {
           document.documentElement.dataset.theme = 'light';

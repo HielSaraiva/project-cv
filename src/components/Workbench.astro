@@ -1,0 +1,116 @@
+---
+const pt = Astro.props.lang === 'pt';
+---
+<div class="camera">
+  <div class="circuit">
+    <picture>
+      <source media="(max-width: 700px)" srcset="/art/chronoair-prototypes-mobile-v2.webp" />
+      <img src="/art/chronoair-prototypes-v2.webp" alt="" width="1672" height="941" fetchpriority="high" />
+    </picture>
+    <button type="button" class="scope" aria-label={pt ? 'Alternar forma de onda' : 'Switch waveform'} aria-pressed="false">
+      <svg class="sine" aria-hidden="true" viewBox="0 0 100 50" preserveAspectRatio="none">
+        <path d="M0 25q6.25 -30 12.5 0t12.5 0 12.5 0 12.5 0 12.5 0 12.5 0 12.5 0 12.5 0 12.5 0 12.5 0"/>
+      </svg>
+      <svg viewBox="0 0 100 50" preserveAspectRatio="none">
+        <path d="M0 33h12V17h12v16h13V17h12v16h13V17h12v16h13V17h12v16h13V17h12v16h13V17h12v16h13V17h12v16h13V17h12v16h13"/>
+      </svg>
+    </button>
+    <button type="button" class="pulse" aria-label={pt ? 'Decodificar LED' : 'Decode LED'} aria-pressed="false">
+      <span>···· ·· · ·−·· → HIEL</span>
+    </button>
+    <button type="button" class="capacitor" aria-label={pt?'Descobrir o capacitor azul':'Explore the blue capacitor'} aria-expanded="false" aria-controls="capacitor-note"></button>
+    <a href="#chronoair" class="chip" aria-label={pt ? 'ESP32 — abrir ChronoAir' : 'ESP32 — open ChronoAir'}><span>ESP32 · ChronoAir ↘</span></a>
+  </div>
+</div>
+<aside id="capacitor-note" hidden role="status">
+  <strong>{pt?'O segredo do sinal limpo':'The secret to a clean signal'}</strong>
+  <p>{pt?'Adicionei este capacitor azul para reduzir a interferência no ChronoAir. Veja como o sinal muda com o filtro.':'I added this blue capacitor to reduce interference in ChronoAir. See how the signal changes with the filter.'}</p>
+  <a href="#ir">{pt?'Testar o filtro IR':'Try the IR filter'} →</a>
+</aside>
+<script>
+  const scene = document.querySelector<HTMLElement>('.cover');
+  const board = scene?.querySelector<HTMLElement>('.circuit');
+  board?.querySelectorAll('button[aria-pressed]').forEach(button => {
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    });
+  });
+  const capacitor=document.querySelector<HTMLButtonElement>('.capacitor')!;
+  const note=document.querySelector<HTMLElement>('#capacitor-note')!;
+  function reveal(show:boolean){
+    note.hidden=!show;
+    capacitor.setAttribute('aria-expanded',String(show));
+    board?.classList.toggle('clean',show);
+  }
+  capacitor.onclick=()=>reveal(note.hidden);
+  note.querySelector('a')!.onclick=()=>reveal(false);
+  document.addEventListener('keydown',e=>{
+    if(!note.hidden&&e.key==='Escape'){reveal(false);capacitor.focus({preventScroll:true})}
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!note.hidden && e.target instanceof Node && !note.contains(e.target) && !capacitor.contains(e.target))reveal(false);
+  });
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  scene?.addEventListener('pointermove', e => {
+    if (!board || !motion.matches || e.pointerType !== 'mouse') return;
+    const rect = board.getBoundingClientRect();
+    board.style.setProperty('--x', (e.clientX - rect.left) + 'px');
+    board.style.setProperty('--y', (e.clientY - rect.top) + 'px');
+  });
+</script>
+<style>
+  .capacitor { position:absolute; left:91.3%;top:65.6%;translate:-50% -50%;width:max(44px,4%);height:max(44px,10%);border-radius:50%; }
+  .capacitor:is(:hover,:focus-visible,[aria-expanded=true]) { outline:2px solid #9ce4ff;box-shadow:0 0 24px #45aeff; }
+  .clean .scope svg {stroke:#afffaa;filter:drop-shadow(0 0 4px #4bffac)}
+  aside {position:absolute;z-index:2;right:5%;bottom:42%;width:min(18rem,90%);padding:1rem;background:#091921;color:#e7f0ed;border:1px solid #538381;border-radius:.6rem;font-size:.92rem;line-height:1.45}
+  aside strong {color:#ffca88}
+  aside p {margin:.4rem 0}
+  aside a {color:#97e2d4;display:inline-block;padding:.4rem 0}
+  .camera { position:absolute; inset:-10% 0 0; container-type:size; }
+  /* All targets share the exact image coordinates, including when cropped. */
+  .circuit {
+    position:absolute; width:max(100cqw, 100cqh * 1672 / 941); aspect-ratio:1672/941;
+    left:58%; top:62%; transform:translate(-58%,-62%);
+  }
+  img { width:100%; height:100%; image-rendering:pixelated; }
+  .scope { position:absolute; left:48.75%; top:15.7%; width:14.5%; height:16.3%; overflow:hidden;
+    background:repeating-linear-gradient(0deg,#15404b70 0 1px,transparent 1px 20%),repeating-linear-gradient(90deg,#15404b70 0 1px,transparent 1px 12.5%),#021017; }
+  .scope svg { overflow:visible; width:100%; height:100%; fill:none; stroke:#50ffe1; stroke-width:1.15; filter:drop-shadow(0 0 2px #1feac4); }
+  button { padding:0; border:0; background:transparent; }
+  .scope .sine, .scope[aria-pressed=true] svg:not(.sine) { display:none; }
+  .scope[aria-pressed=true] .sine { display:block; stroke:#ffc784; }
+  .pulse { position:absolute; width:44px; height:44px; translate:-50% -50%; }
+  .pulse::after,.chip::before { content:''; position:absolute; background:#fff1bf; border-radius:50%; box-shadow:0 0 5px 2px #ff552d,0 0 18px 6px #ff321c; }
+  .pulse { left:43%; top:58%; }
+  .pulse::after { width:7px; height:7px; inset:50% auto auto 50%; translate:-50% -50%; }
+  .pulse span { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); white-space:nowrap; color:#acfce1; background:#071416; padding:.45rem; font:600 .85rem monospace; border-radius:4px; display:none; }
+  .pulse[aria-pressed=true] span { display:block; }
+  .scope:hover,.pulse:hover { outline:1px solid var(--signal); }
+  .chip { position:absolute; left:49.3%; top:61%; width:16%; height:15%; border-radius:4px; }
+  .chip::before { content:''; left:56%; top:64%; width:4%; aspect-ratio:1; }
+  .chip span { position:absolute; bottom:110%; left:50%; transform:translateX(-50%); opacity:0; white-space:nowrap;
+    padding:.45rem .7rem; font:600 .8rem var(--sans); color:#fff5df; background:#071416; border-radius:4px; pointer-events:none; }
+  .chip:is(:hover,:focus-visible) { outline:2px solid #94fce0; }
+  .chip:is(:hover,:focus-visible) span { opacity:1; }
+  @media (min-width:701px) and (max-width:1340px) {
+    .circuit {width:min(130cqw,max(100cqw,100cqh * 1672 / 941)); left:86%;top:50%;transform:translate(-86%,-50%); }
+    .pulse {left:43%}
+  }
+  @media (max-width:700px) {
+    .camera { inset:0; }
+    .capacitor {left:90.7%;top:65%}
+    aside {bottom:5%;right:18%;width:78%;font-size:.8rem;padding:.7rem}
+    .circuit { width:max(100cqw,100cqh * 960 / 577); aspect-ratio:960/577; top:100%; left:80%; transform:translate(-80%,-100%); }
+    .scope { left:32%; top:7%; width:19%; height:19.5%; }
+    .pulse { left:24.4%; top:59%; }
+    .chip { left:33%; top:61%; width:22%; height:20%; min-height:44px; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .scope svg { animation:scan 2s linear infinite; }
+    .pulse::after,.chip::before { animation:blink 2.4s ease-in-out infinite alternate; }
+    .chip::before { animation-delay:-1.2s; }
+    .circuit::after { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle 160px at var(--x,80%) var(--y,20%),#ffde922b,transparent); }
+    @keyframes scan { to { transform:translateX(-25%); } }
+    @keyframes blink { to { opacity:.12; } }
+  }
+</style>

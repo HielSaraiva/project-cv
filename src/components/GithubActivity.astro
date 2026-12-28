@@ -1,0 +1,22 @@
+---
+import repos from '../content/github.json';
+const pt=Astro.props.lang==='pt';
+const date=new Intl.DateTimeFormat(pt?'pt-BR':'en-US',{dateStyle:'medium',timeZone:'UTC'});
+---
+<section aria-labelledby="github-heading">
+  <h3 id="github-heading">{pt?'Atividade no GitHub':'GitHub activity'}</h3>
+  <p>{pt?'Repositórios por último envio, com até três linguagens por volume de código.':'Public repositories by last push, with up to three languages by code size.'}</p>
+  {repos.map(repo=><a href={repo.url} target="_blank" rel="noopener">
+    <strong>{repo.name}</strong><span>{repo.languages.join(" · ")}</span><time datetime={repo.pushed}>{date.format(new Date(repo.pushed))} ↗</time>
+  </a>)}
+</section>
+<style>
+  section { margin-top:3.5rem; }
+  h3 { font-size:clamp(1.6rem,3vw,2.4rem); }
+  p { color:var(--mist); margin:.6rem 0 1.3rem; }
+  a { display:grid; align-items:center; grid-template-columns:1.4fr 1.2fr auto; gap:.5rem; padding:1.1rem 0; text-decoration:none; border-top:1px solid var(--metal); }
+  a:hover { color:var(--gold); }
+  span { color:var(--signal); }
+  time { color:var(--mist); font-variant-numeric:tabular-nums; }
+  @media(max-width:900px){a {grid-template-columns:1fr auto}strong {grid-column:1/-1}}
+</style>

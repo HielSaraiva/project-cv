@@ -1,0 +1,127 @@
+---
+import { profiles, fullName } from '../content/career';
+import {type Locale} from '../content/story';
+const {lang}=Astro.props as {lang:Locale};
+const pt=lang==='pt';
+---
+<button id="console-key" hidden aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Terminal · Ctrl / ⌘ K" aria-label="Terminal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h6"/></svg></button>
+<dialog id="console" aria-label="Terminal" data-role={[fullName,profiles[lang].headline,...profiles[lang].degrees].filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}>
+  <header><span><i></i>hiel@portfolio <b>~/</b></span><button aria-label={pt?'Fechar':'Close'}>×</button></header>
+  <div role="log"></div>
+  <template id="console-skills">
+    <section>
+      <a href="#stack">{pt ? 'Ver tecnologias e projetos' : 'View technologies and projects'} →</a>
+      <dl>
+        {profiles[lang].groups.map(([area, tools], index) => (
+          <div>
+            <dt><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small>{area}</dt>
+            <dd>{tools}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </template>
+  <nav aria-label={pt?'Comandos rápidos':'Quick commands'}>
+    {['whoami','projects','skills','resume','help'].map(cmd=><button>{cmd}</button>)}
+  </nav>
+  <form><label for="command">$</label><input id="command" placeholder={pt?"Digite um comando":"Enter a command"} aria-label={pt?'Comando':'Command'} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" autofocus /><button aria-label={pt?'Executar':'Run'}>↵</button></form>
+</dialog>
+<script>
+  const terminal=document.querySelector<HTMLDialogElement>('#console')!;
+  const trigger=document.querySelector<HTMLButtonElement>('#console-key')!;
+  const input=terminal.querySelector('input')!;
+  const output=terminal.querySelector<HTMLElement>('[role=log]')!;
+  const pt=document.documentElement.lang.startsWith('pt');
+  const commands='help  whoami  projects  skills  github  linkedin  resume  theme  contact  clear  exit';
+  function write(line:string){
+    const row=document.createElement('div');
+    row.textContent=line;
+    if(line.startsWith('$ '))row.className='prompt';
+    output.append(row);
+    output.scrollTop=output.scrollHeight;
+  }
+  function openConsole(){terminal.showModal();input.focus()}
+  trigger.hidden=false;
+  trigger.onclick=openConsole;
+  terminal.querySelector('header button')!.addEventListener('click',()=>terminal.close());
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+      e.preventDefault(); openConsole();
+    }
+  });
+  terminal.addEventListener('click',e=>{
+    if(e.target!==terminal)return;
+    const r=terminal.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)terminal.close();
+  });
+  terminal.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+    input.value=btn.textContent??'';
+    input.form?.requestSubmit();
+  }));
+  write(pt?'Explore o portfólio pelo terminal.':'Explore the portfolio from the terminal.');
+  write(pt?'Escolha um atalho ou digite help para ver os comandos.':'Choose a shortcut or type help to list commands.');
+  terminal.querySelector('form')!.onsubmit=e=>{
+    e.preventDefault();
+    const cmd=input.value.trim().toLowerCase();
+    input.value=''; input.focus();
+    if(!cmd)return;
+    if(output.childElementCount>100)output.replaceChildren();
+    write('$ '+cmd);
+    switch(cmd){
+      case 'help': write(commands);break;
+      case 'whoami': write(terminal.dataset.role!);break;
+      case 'projects':
+        for(const source of document.querySelectorAll<HTMLAnchorElement>('.project-link')){
+          const link=document.createElement('a');
+          link.textContent=source.querySelector('strong')!.textContent+' ↗';
+          link.href=source.href;link.onclick=()=>terminal.close();output.append(link);
+        }
+        output.scrollTop=output.scrollHeight;break;
+      case 'skills': {
+        const template=terminal.querySelector<HTMLTemplateElement>('#console-skills')!;
+        const prompt=output.lastElementChild!;
+        const skills=template.content.cloneNode(true) as DocumentFragment;
+        skills.querySelector('a')!.onclick=()=>terminal.close();
+        output.append(skills);
+        output.scrollTop += prompt.getBoundingClientRect().top - output.getBoundingClientRect().top - 12;
+        break;
+      }
+      case 'github':case 'linkedin':document.querySelector<HTMLAnchorElement>('footer a[href*="'+cmd+'"]')?.click();break;
+      case 'resume':document.querySelector<HTMLAnchorElement>('footer a[download]')?.click();break;
+      case 'theme':document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();break;
+      case 'contact':terminal.close();location.hash='contato';break;
+      case 'clear':output.replaceChildren();break;
+      case 'exit':terminal.close();break;
+      default:write(pt?'Comando desconhecido. Digite help.':'Unknown command. Type help.');
+    }
+  };
+</script>
+<style>
+  button { background:none; color:inherit; border:0; min-width:44px; min-height:44px; }
+  dialog { width:min(40rem,94vw); padding:0; background:var(--cave); border:1px solid var(--metal); border-radius:14px; color:var(--paper); box-shadow:0 35px 100px #0007; font:14px/1.7 ui-monospace,monospace; color-scheme:inherit; }
+  header, form, nav { display:flex; align-items:center; padding:0 1.25rem; gap:.65rem; }
+  header { background:var(--panel); color:var(--signal); justify-content:space-between; min-height:54px; border-bottom:1px solid var(--metal); }
+  header button, form button {font-size:1.4rem}
+  i {display:inline-block; background:var(--signal); width:8px; height:8px; border-radius:50%; box-shadow:0 0 10px color-mix(in srgb,var(--signal) 45%,transparent); margin-right:12px}
+  b,label {color:var(--gold)}
+  [role=log] {height:clamp(8rem,32dvh,18rem); overflow:auto; padding:1.25rem; white-space:pre-wrap; color:var(--mist)}
+  [role=log] :global(.prompt) {color:var(--gold); margin-top:.9rem}
+  [role=log] :global(a) {display:block; color:var(--signal)}
+  section { white-space:normal; overflow-wrap:anywhere; }
+  section a { font-size:.85rem; text-underline-offset:.2em; }
+  dl,dd { margin:0; }
+  dl > div { margin-top:.8rem; border-top:1px solid var(--metal); padding-top:.7rem; }
+  dt { color:var(--paper); font-weight:700; line-height:1.4; }
+  dt small { color:var(--signal); margin-right:.65rem; }
+  dd { margin-top:.3rem; line-height:1.55; }
+  [role=log]:has(section:last-child) { height:clamp(8rem,48dvh,27rem); }
+  nav {flex-wrap:wrap; gap:.45rem; padding-bottom:1rem}
+  nav button {min-height:34px;padding:0 .65rem;border:1px solid var(--metal);border-radius:6px;color:var(--signal);font-size:.83rem}
+  button:hover {background:var(--active-surface);color:var(--paper)}
+  form {border-top:1px solid var(--metal); min-height:3.6rem; color:var(--signal); background:var(--surface)}
+  form:focus-within {border-color:var(--signal)}
+  input::placeholder { color:var(--mist); opacity:1; }
+  input {font:inherit;font-size:16px;color:var(--paper); caret-color:var(--gold);outline:0;flex:1;min-width:0;border:0;background:none}
+  @media(max-width:480px){header,form,nav,[role=log]{padding-inline:.9rem}nav{gap:.25rem}nav button{padding:0 .34rem;font-size:.76rem;min-width:0}}
+  @media(max-width:365px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{min-height:40px}}
+</style>

@@ -1,0 +1,43 @@
+---
+import { profiles, type Locale } from '../content/career';
+const { lang } = Astro.props as { lang: Locale };
+const pt = lang === 'pt';
+const groups = profiles[lang].groups;
+---
+<section id="stack" aria-labelledby="stack-title">
+  <h3 id="stack-title">{pt ? 'Tecnologias na prática' : 'Technologies in practice'}</h3>
+  <p>{pt ? 'Os capítulos mostram o contexto dos projetos. Os links do GitHub abrem em uma nova aba.' : 'Chapters explain the projects. GitHub links open in a new tab.'}</p>
+  {groups.map(([area, tools, examples]) => (
+    <div>
+      <strong>{area}</strong>
+      <span>{tools}</span>
+      {examples.length > 0 && <ul>
+        {examples.map(({ name, url, evidence }) => (
+          <li><a href={url} target={url.startsWith('#') ? undefined : '_blank'} rel="noopener">
+            <b>{name} <small>{evidence}</small></b>
+            <em>{url.startsWith('#') ? (pt ? 'Ver capítulo' : 'View chapter') : 'GitHub ↗'}</em>
+          </a></li>
+        ))}
+      </ul>}
+    </div>
+  ))}
+</section>
+<style>
+  section { margin-top:clamp(2rem,5vw,5rem); }
+  h3 { font-size:clamp(1.6rem,3vw,2.4rem); }
+  p { color:var(--mist); margin:.7rem 0 1.4rem; }
+  div { display:grid; grid-template-columns:1fr 2fr minmax(18rem,1.35fr); align-items:baseline; gap:2rem; padding:1.2rem 0; border-top:1px solid var(--metal); overflow-wrap:anywhere; }
+  strong { font:600 1.12rem var(--display); text-wrap:balance; }
+  span,small { color:var(--mist); }
+  ul { list-style:none; margin:0; padding:0; }
+  a { display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:44px; color:var(--signal); font-weight:600; text-decoration:none; padding:.3rem 0; }
+  b { font-weight:600; line-height:1.35; }
+  small { display:block; font-weight:400; font-size:.875rem; }
+  em { font:600 .8rem var(--sans); white-space:nowrap; }
+  li + li { border-top:1px solid color-mix(in srgb,var(--metal) 55%,transparent); }
+  a:is(:hover,:focus-visible) { color:var(--gold); text-decoration:underline; }
+  @media(max-width:960px){
+    div { grid-template-columns:1fr; gap:.45rem; }
+    a { min-height:2.75rem; align-items:center; }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+import '../styles/site.css';
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon-h-v2.svg" />
+    <title>404 · Hiel Saraiva</title>
+    <script is:inline>
+      if (/^\/en(\/|$)/.test(location.pathname)) document.documentElement.lang = 'en';
+    </script>
+  </head>
+  <body>
+    <main>
+      <img src="/art/chronoair-prototypes-v2.webp" alt="" />
+      <section>
+        <strong>404</strong>
+        <div lang="pt-BR">
+          <h1>Sem sinal</h1>
+          <p>Essa página não existe. Volte à bancada para explorar os projetos.</p>
+          <a class="action-link" href="/pt/">Voltar à bancada ↗</a>
+        </div>
+        <div lang="en">
+          <h1>No signal</h1>
+          <p>This page doesn’t exist. Head back to the workbench to explore the projects.</p>
+          <a class="action-link" href="/en/">Back to the workbench ↗</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+<style>
+  html[lang="en"] div[lang="pt-BR"], html[lang="pt-BR"] div[lang="en"] { display:none; }
+  main { min-height:100svh; display:grid; align-items:center; isolation:isolate; position:relative; background:#050d12; }
+  img { position:absolute; right:0; width:90%; height:100%; object-fit:cover; object-position:70%; filter:grayscale(.9) brightness(.38); mask-image:linear-gradient(90deg,transparent 5%,black 75%); z-index:-1; }
+  section { margin:8vw; max-width:26rem; }
+  strong { color:var(--signal); font:600 1rem monospace; letter-spacing:.35em; }
+  h1 { font:600 clamp(3rem,6vw,6rem)/1 Cinzel,serif; margin:1rem 0; }
+  p { margin:0 0 2rem; font-size:1.15rem; }
+  @media(max-width:700px) {
+    main { align-items:start; padding-top:8vh; }
+    img { width:100%; height:55%; bottom:0; mask-image:linear-gradient(transparent,black); }
+  }
+</style>
