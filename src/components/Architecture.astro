@@ -1,0 +1,90 @@
+---
+interface Props { id: 'jogo' | 'chronoair' | 'resource'; lang: 'pt' | 'en' }
+const { id, lang } = Astro.props;
+const pt = lang === 'pt';
+const flows = {
+  jogo: [
+    ['libGDX', 'A cada quadro, o jogo lê a posição da nave. Um alvo em movimento exige uma nova leitura a cada atualização.', 'Each frame reads the ship’s position again to track a moving target.'],
+    ['Java · Δx / Δy', 'A diferença entre as coordenadas do alvo e do disparo indica para que lado corrigir a trajetória.', 'The difference between target and shot coordinates tells the projectile which way to turn.'],
+    [pt ? 'Trajetória' : 'Trajectory', 'O disparo guiado ajusta a direção em vez de manter a mira inicial. Compare os dois modos na demonstração abaixo.', 'The guided shot adjusts its direction instead of keeping the initial aim. Compare both modes below.'],
+  ],
+  chronoair: [
+    ['Django', 'O backend identifica os comandos agendados para o mesmo horário. Entram na fila apenas os agendados. Ajustes manuais seguem direto para MQTT.', 'Scheduled commands due together enter the queue. Manual changes go directly to MQTT.'],
+    ['RabbitMQ', 'A fila recebe o pico de comandos e permite que cada tarefa aguarde um processo disponível.', 'The queue absorbs a burst of commands until a worker can handle each task.'],
+    ['Celery', 'Processos distintos executam as tarefas em paralelo para que uma publicação não bloqueie as demais.', 'Separate worker processes run tasks in parallel so one publication does not block the others.'],
+    ['HiveMQ', 'Cada comando é publicado no tópico MQTT do controlador de destino.', 'Each command is published to the target controller’s MQTT topic.'],
+    ['ESP32', 'O controlador recebe a mensagem. Se perder a conexão, tenta se reconectar ao Wi-Fi e ao broker.', 'The controller receives the message and reconnects to Wi-Fi and the broker after interruptions.'],
+    [pt ? 'Infravermelho' : 'Infrared', 'O emissor envia o sinal ao ar-condicionado. A emissão não confirma o estado físico do aparelho.', 'The emitter sends the signal to the air conditioner. Transmission does not confirm the appliance’s physical state.'],
+  ],
+  resource: [
+    ['Spring Boot', 'O serviço recebe uma proposta de doação com a quantidade solicitada pela organização.', 'The service receives a donation proposal with the quantity requested by the organization.'],
+    ['PostgreSQL', 'A transação reserva o estoque para evitar que duas propostas comprometam as mesmas unidades.', 'A transaction reserves inventory so two proposals cannot claim the same units.'],
+    ['Outbox', 'A mudança de estado e o evento ficam na mesma transação. A notificação pode esperar sem perder o registro da mudança.', 'The state change and event share a transaction, preserving the event until notification can proceed.'],
+    ['RabbitMQ', 'O processamento assíncrono separa a reserva do estoque do envio de mensagens.', 'Asynchronous processing separates inventory reservation from message delivery.'],
+    ['SMTP', 'O serviço envia a notificação por e-mail sem manter a transação de estoque aberta.', 'Email delivery runs without holding the inventory transaction open.'],
+  ],
+};
+const stages = flows[id];
+---
+<section class="flow" aria-labelledby={id+'-flow'}>
+  <div class="flow-head">
+    <h3 id={id+'-flow'}>{id==='jogo' ? (pt?'Lógica de perseguição':'Tracking logic') : id==='chronoair' ? (pt?'Percurso de um comando':'Command path') : (pt?'Da reserva à notificação':'From reservation to notification')}</h3>
+    <button class="run" hidden data-play={pt?'Percorrer':'Play'} data-stop={pt?'Pausar':'Pause'}></button>
+  </div>
+  <div class="nodes">
+    {stages.map(([name],i)=><button aria-pressed={i===0?'true':'false'}><span>0{i+1}</span>{name}</button>)}
+  </div>
+  <div aria-live="polite">{stages.map(([name,br,en])=><p><strong>{name}</strong> {pt?br:en}</p>)}</div>
+</section>
+<script>
+  for (const flow of document.querySelectorAll('.flow')) {
+    const run = flow.querySelector<HTMLButtonElement>('.run')!;
+    const nodes = [...flow.querySelectorAll<HTMLButtonElement>('.nodes button')];
+    const info = flow.querySelectorAll('p');
+    let timer = 0;
+    let current = 0;
+    function select(i:number) {
+      current = i;
+      nodes.forEach((node,j)=>{
+        node.setAttribute('aria-pressed',String(i===j));
+        info[j].hidden = i!==j;
+      });
+    }
+    function stop() {
+      clearInterval(timer);
+      timer=0;
+      run.textContent='▷ '+run.dataset.play;
+    }
+    nodes.forEach((node,i)=>node.onclick=()=>{stop();select(i)});
+    run.onclick=()=>{
+      if(timer) return stop();
+      select(0);
+      run.textContent='Ⅱ '+run.dataset.stop;
+      timer=window.setInterval(()=>{
+        select(current+1);
+        if(current===nodes.length-1) stop();
+      },4200);
+    };
+    new IntersectionObserver(([entry])=>{if(!entry.isIntersecting) stop()}).observe(flow);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+    select(0); stop(); run.hidden=false;
+  }
+</script>
+<style>
+  .flow { margin-top:3rem; padding:clamp(1rem,3vw,2rem); background:var(--deep); border:1px solid var(--metal); border-radius:.6rem; }
+  .flow-head { display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  h3 { font-size:clamp(1.35rem,2vw,1.8rem); }
+  button { background:none; border:0; color:var(--signal); min-height:44px; font-weight:600; }
+  .nodes { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.4rem; margin:1.4rem 0; }
+  .nodes button { position:relative; padding:.85rem .25rem; font-size:.94rem; color:var(--mist); border-top:2px solid var(--metal); }
+  span { display:block; font: .74rem monospace; margin-bottom:.55rem; }
+  button:hover { color:var(--paper); }
+  [aria-pressed=true] { color:var(--gold); border-color:currentColor; background:var(--active-surface); }
+  p { line-height:1.6; color:var(--mist); max-width:80ch; min-height:4.8em; }
+  strong { color:var(--signal); margin-right:.6rem; }
+  @media(max-width:960px){.nodes {grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
+  @media(prefers-reduced-motion:no-preference){
+    [aria-pressed=true]::before {content:''; position:absolute; top:-3px; left:0; height:3px; width:100%; background:var(--gold); box-shadow:0 0 10px var(--gold); transform-origin:left; animation:trace .6s ease-out;}
+    @keyframes trace {from {transform:scaleX(0)}}
+  }
+</style>

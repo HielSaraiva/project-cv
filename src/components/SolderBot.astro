@@ -1,0 +1,128 @@
+---
+const pt = Astro.props.lang === 'pt';
+---
+<svg data-mascot="flux" viewBox="0 0 160 96" shape-rendering="crispEdges" role="img"
+  aria-label={pt ? 'Flux, um robô em pixel art, solda um capacitor azul na placa e acende o LED.' : 'Flux, a pixel art robot, solders a blue capacitor onto a circuit board and lights its LED.'}>
+  <defs>
+    <g id="flux-star"><path d="M-1-3h2v2h2v2H1v2h-2V1h-2v-2h2Z"/></g>
+    <g id="flux-pad"><path fill="#efae59" d="M0 0h3v3H0z"/><path fill="#553929" d="M1 1h1v1H1z"/></g>
+    <g id="flux-eye"><path fill="#97ffde" d="M0 1h1V0h4v1h1v7H5v1H1V8H0Z"/><path fill="#fffde4" d="M1 1h2v3H1z"/></g>
+    <g id="flux-happy"><path fill="#a0ffdf" d="M0 6V3h2V1h4v2h2v3H6V4H2v2Z"/></g>
+  </defs>
+  <g fill="#69a99d" opacity=".55">
+    <use href="#flux-star" x="34" y="25"/><use href="#flux-star" x="133" y="42"/>
+    <path d="M53 13h2v2h-2zM121 18h2v2h-2zM21 45h2v2h-2zM144 58h2v2h-2z"/>
+  </g>
+  <!-- Work surface and the curled power lead -->
+  <path fill="#030b10" d="M11 78h10v-3h112v2h14v5h-10v3H29v-2H11Z"/>
+  <path fill="none" stroke="#426174" stroke-width="2" d="M14 76h-4V60h3v-4h14v3h6v4h6V48h-3V36h6"/>
+  <path fill="#1b3843" d="M7 80h145v2H7zM20 84h109v1H20z"/>
+  <!-- Robot chassis -->
+  <path fill="#040e18" d="M77 40h24v8h7v5h5v17H65V53h5v-5h7Z"/>
+  <path fill="#207779" d="M74 49h29v4h5v15H70V53h4Z"/>
+  <path fill="#51bdab" d="M74 53h27v11H74z"/>
+  <path fill="#173444" d="M80 55h13v8H80z"/>
+  <path fill="#ffd087" d="M82 57h2v4h-2zM86 57h2v4h-2z"/>
+  <path fill="#719298" d="M72 52h-8v4h-7v5h11v-3h4zM108 53h7v5h3v7h-6v-6h-4z"/>
+  <g class="head">
+    <g class="antenna">
+      <path fill="#7aa0a8" d="M92 20v-8h6V8h3v7h-6v5Z"/>
+      <path fill="#9b542e" d="M96 4h7v2h2v6h-2v2h-7v-2h-2V6h2Z"/>
+      <path fill="#ffae54" d="M96 5h6v2h1v4h-7Z"/><path fill="#fff7bf" d="M97 6h3v2h-3z"/>
+    </g>
+    <path fill="#04101b" d="M69 16h34v2h5v4h3v6h5v15h-5v4h-4v4h-6v2H70v-2h-6v-4h-4v-5h-4V28h5v-6h3v-4h5Z"/>
+    <path fill="#e68742" d="M58 30h5v10h-5zM108 29h6v12h-6z"/>
+    <path fill="#ffcf79" d="M58 30h4v4h-4zM110 30h3v6h-3z"/>
+    <path fill="#237276" d="M69 18h33v2h5v4h2v20h-4v4h-5v3H71v-2h-6v-4h-3V24h4v-4h3Z"/>
+    <path fill="#56cbb0" d="M69 18h32v2h4v4h1v18h-3v4h-4v2H70v-2h-5v-4h-2V24h3v-4h3Z"/>
+    <path fill="#affece" d="M69 18h31v2H69zM66 20h5v2h-5zM63 24h3v9h-3z"/>
+    <path fill="#35968a" d="M97 21h2v2h-2zM101 21h2v2h-2zM106 26h2v13h-2z"/>
+    <path fill="#183346" d="M70 24h28v2h4v3h1v13h-4v3H69v-2h-3V28h2v-2h2Z"/>
+    <path fill="#071727" d="M70 26h28v2h3v12h-3v2H70v-2h-2V29h2Z"/>
+    <g class="eyes">
+      <use href="#flux-eye" x="72" y="31"/><use href="#flux-eye" x="89" y="31"/>
+      <path stroke="#87dbc5" fill="none" d="M81 37h5"/>
+    </g>
+    <g class="happy">
+      <use href="#flux-happy" x="71" y="30"/><use href="#flux-happy" x="90" y="30"/>
+      <path fill="#9affdc" d="M80 36h2v2h5v-2h2v3h-2v1h-5v-1h-2Z"/>
+    </g>
+    <path fill="#f1956d" d="M69 39h3v1h-3zM96 39h3v1h-3z"/>
+  </g>
+  <!-- PCB, tracks, chip and component legs -->
+  <path fill="#093936" d="M46 63h79v3h4v4h4v4h3v7H39v-7h2v-5h3v-4h2Z"/>
+  <path fill="#187463" d="M46 63h78v3h4v5h4v4h2v2H40v-3h2v-4h2v-4h2Z"/>
+  <path fill="#50b88c" d="M46 63h78v1H46zM40 76h94v1H40z"/>
+  <path fill="none" stroke="#70b789" d="M48 68h12v5h16v-7h10M54 66v4h10v-4h7M96 72h12v-6h12M93 74h25v-4h7"/>
+  { [46,51,56,61,66,71,103,108,113,118,123,128].map(x=><use href="#flux-pad" x={x} y="73"/>) }
+  <path fill="#b7c3ab" d="M81 65h2v10h-2zM85 65h2v10h-2zM89 65h2v10h-2zM93 65h2v10h-2z"/>
+  <path fill="#0c1926" d="M79 67h18v6H79z"/><path fill="#435564" d="M80 67h16v1H80zM81 69h2v2h-2z"/>
+  <path fill="#a5c3ba" d="M121 60h2v9h-2zM126 60h2v9h-2z"/>
+  <path class="led" d="M121 55h5v2h2v5h1v2h-10v-7h2Z"/>
+  <path fill="#fff1ba" d="M121 57h2v3h-2z"/>
+  <g class="rays" fill="#ffdf85"><path d="M123 46h2v6h-2zM131 53h2v-2h3v2h-2v2h-3zM133 59h6v2h-6z"/></g>
+  <path fill="#a3c5bf" d="M74 64h2v7h-2zM81 64h2v3h-2z"/>
+  <path fill="#134299" d="M73 55h10v12H73z"/><path fill="#3487e1" d="M73 55h7v10h-7z"/>
+  <path fill="#82dfff" d="M74 56h2v8h-2zM74 54h8v2h-8z"/>
+  <path fill="#236f77" d="M103 59h12v2h2v6h-3v2h-10v-2h-3v-6h2Z"/>
+  <path fill="#68d4b8" d="M103 59h11v2h2v3h-3v-2h-2v4h-3v-4h-2v4h-4v-5h1Z"/>
+  <!-- Solder spool -->
+  <path fill="#964930" d="M17 60h18v3h-2v12h3v4H16v-4h3V63h-2Z"/>
+  <path fill="#ffb462" d="M17 60h18v2H17zM16 75h20v2H16z"/>
+  <path fill="#76949d" d="M19 63h14v12H19z"/>
+  { [64,67,70,73].map(y=><path fill="#c2d5cb" d={`M20 ${y}h10v1H20z`}/>) }
+  <path fill="none" stroke="#adcad0" d="M30 65h3v-4h12v2h9v2h8v2h7v3h6"/>
+  <!-- Iron descends onto the left capacitor lead. -->
+  <g class="iron">
+    <path d="M44 39L67 62" stroke="#14212c" stroke-width="12"/>
+    <path d="M44 39L65 60" stroke="#e67836" stroke-width="8"/>
+    <path d="M46 37L66 57" stroke="#ffcc81" stroke-width="2"/>
+    <path d="M63 58L73 68" stroke="#8eabb3" stroke-width="5"/>
+    <path d="M65 57L75 67" stroke="#e8f2df" stroke-width="2"/>
+    <path fill="#ffab49" d="M72 67h3v3h-3z"/>
+    <path fill="#195768" d="M49 48h12v3h4v8h-3v3H52v-3h-5v-8h2Z"/>
+    <path fill="#55c8ae" d="M49 48h10v2h3v7h-3v2h-7v-3h-4v-5h1Z"/>
+    <path fill="#acfce0" d="M49 50h4v2h-4zM53 48h4v2h-4z"/>
+    <path stroke="#185866" stroke-width="2" d="M55 54l5-5m-2 8 4-4"/>
+  </g>
+  <g class="spark" fill="#fff5ad"><use href="#flux-star" transform="translate(75 70) scale(1.6)"/><path d="M67 68h3v1h-3zM69 74h2v2h-2zM77 64h1v3h-1z"/></g>
+  <path class="smoke" fill="none" stroke="#c5ddde" stroke-width="1.5" d="M71 64v-4h-3v-5h3v-4h-2"/>
+</svg>
+<style>
+  svg { width:100%;display:block;max-width:40rem;justify-self:end; }
+  .happy,.rays,.spark,.smoke {opacity:0}
+  .led {fill:#bd5639}
+  .eyes {transform-origin:84px 36px}
+  @media(prefers-reduced-motion:no-preference){
+    .head,.eyes,.iron,.spark,.happy,.led,.rays,.smoke {animation:look 5s steps(1,end) infinite}
+    .iron {animation-name:solder}
+    .eyes {animation-name:flux-focus}
+    .happy,.rays {animation-name:cheer}
+    .led {animation-name:power}
+    .spark {animation-name:contact;filter:drop-shadow(0 0 3px #ffb52b)}
+    .smoke {animation-name:steam;animation-timing-function:steps(6)}
+    @keyframes look {
+      0%,90%,100% {transform:translate(0,-1px)}
+      12%,59% {transform:translate(-2px,1px)}
+      27% {transform:translate(-3px,3px)}
+      65% {transform:translate(1px,-4px)}
+      71% {transform:translate(1px,-2px)}
+    }
+    @keyframes solder {
+      0%,85%,100% {transform:translate(-4px,-6px)}
+      15%,56% {transform:translate(-2px,-3px)}
+      23%,51% {transform:translate(-1px,-1px)}
+      29% {transform:translate(0,0)}
+      64% {transform:translate(-5px,-7px)}
+    }
+    @keyframes flux-focus {
+      0%,10%,86%,100% {transform:scaleY(1);opacity:1}
+      7%,84% {transform:scaleY(.15);opacity:1}
+      65% {opacity:0}
+    }
+    @keyframes contact {0%,39%,50%,100% {opacity:0} 32%,44% {opacity:1}}
+    @keyframes steam {0%,41% {opacity:0;transform:translate(0,0)} 48% {opacity:.6} 66%,100% {opacity:0;transform:translate(-5px,-14px)}}
+    @keyframes cheer {0%,84%,100% {opacity:0}65% {opacity:1}}
+    @keyframes power {0%,92%,100% {fill:#bd5639;filter:none}62% {fill:#ffec74;filter:drop-shadow(0 0 4px #ffb52b)}}
+  }
+</style>

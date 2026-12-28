@@ -3,9 +3,10 @@ import type { ChronoCommand, ChronoState } from '../lib/chrono';
 type Language = 'pt' | 'en';
 
 export function waveformPoints(samples: readonly number[]): string {
+  if (!samples.length) return '';
   const width = 240;
-  const step = width / Math.max(samples.length - 1, 1);
-  return samples.map((sample, index) => {
+  const step = width / Math.max(samples.length, 1);
+  return [...samples, samples[0]].map((sample, index) => {
     const y = 82 - sample * 72;
     return index === 0 ? `0,${y}` : `${index * step},${82 - samples[index - 1] * 72} ${index * step},${y}`;
   }).join(' ');

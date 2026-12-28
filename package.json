@@ -11,7 +11,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.ts",
-    "build": "astro build"
+    "build": "astro build",
+    "github": "node scripts/github.mjs",
+    "prebuild": "node scripts/github.mjs --stale"
   },
   "dependencies": {
     "astro": "7.5.3",

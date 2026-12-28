@@ -31,14 +31,17 @@ const label = lang === 'pt' ? 'Tema claro' : 'Light theme';
     button.addEventListener('click', (event) => {
       const touchClick = event.detail > 0 && activatedByTouch;
       activatedByTouch = false;
-      root.setAttribute('data-theme-changing', '');
-      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => root.removeAttribute('data-theme-changing'));
-      });
-      try { localStorage.setItem('project-cv:theme', root.dataset.theme); }
-      catch { /* The choice still applies to this page. */ }
-      update();
+      const toggle = () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('project-cv:theme', root.dataset.theme); }
+        catch { /* Theme remains active for this page. */ }
+        update();
+      };
+      if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const rect = button.getBoundingClientRect();
+        root.style.setProperty('--switch-origin', `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`);
+        document.startViewTransition(toggle);
+      } else toggle();
       if (touchClick) button.blur();
     });
     window.addEventListener('pageshow', () => {

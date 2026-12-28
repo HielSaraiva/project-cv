@@ -89,7 +89,7 @@ const stations = [
         <button class="bench-button bench-quiet" type="button" data-event="reset" disabled>{copy.reset}</button>
       </div>
     </div>
-    <div class="bench-diagnostic">
+    <div class="bench-diagnostic" id="ir">
       <h4>{copy.diagnostic}</h4>
       <p>{copy.diagnosticText}</p>
       <figure class="signal-figure">
@@ -100,7 +100,10 @@ const stations = [
             </pattern>
           </defs>
           <rect width="240" height="92" fill="url(#ir-chart-grid)" />
-          <polyline data-waveform points={waveformPoints(initial.irDiagnostic.samples)} />
+          <g class="ir-trace">
+            <polyline data-waveform points={waveformPoints(initial.irDiagnostic.samples)} />
+            <polyline data-waveform transform="translate(240 0)" points={waveformPoints(initial.irDiagnostic.samples)} />
+          </g>
         </svg>
         <figcaption>{copy.caption}</figcaption>
       </figure>
@@ -160,7 +163,8 @@ const stations = [
       this.setText('[data-queue-count]', String(state.queuedCommands.length));
       this.setText('[data-completed-count]', String(state.completedCommands.length));
       this.setText('[data-signal-state]', filtered ? (lang === 'pt' ? 'Filtrado' : 'Filtered') : (lang === 'pt' ? 'Com ruído' : 'With noise'));
-      this.querySelector('[data-waveform]')?.setAttribute('points', waveformPoints(state.irDiagnostic.samples));
+      const points = waveformPoints(state.irDiagnostic.samples);
+      this.querySelectorAll('[data-waveform]').forEach(trace => trace.setAttribute('points', points));
       this.toggleAttribute('data-filtered', filtered);
       for (const button of this.querySelectorAll<HTMLButtonElement>('button[data-event]')) {
         const action = button.dataset.event;

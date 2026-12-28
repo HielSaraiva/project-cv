@@ -1,0 +1,70 @@
+---
+import { profiles, identity, fullName } from '../content/career';
+import Certifications from './Certifications.astro';
+import Career from './Career.astro';
+import ResumeLink from './ResumeLink.astro';
+import {stories, type Locale} from '../content/story';
+const {lang} = Astro.props as {lang:Locale};
+const pt=lang==='pt';
+const {intro}=stories[lang];
+---
+
+<dialog id="profile" aria-labelledby="profile-name">
+  <header><ResumeLink lang={lang}/><button autofocus aria-label={pt?'Fechar':'Close'}>×</button></header>
+  <section>
+    <h2 id="profile-name">{fullName}</h2>
+    <strong>{profiles[lang].headline}</strong>
+    <p>{intro.summary}</p>
+    <div class="columns">
+      <div>
+        <Career lang={lang} group="work"/>
+        <Career lang={lang} group="education"/>
+      </div>
+      <div>
+        <Certifications lang={lang} compact />
+        <h3>{pt?'Competências':'Skills'}</h3>
+        <p>{profiles[lang].skills.join(', ')}.</p>
+        <a href="#stack">{pt?'Ver todas as tecnologias':'Explore all technologies'} ↗</a>
+        <h3>{pt?'Projetos' :'Projects'}</h3>
+        <a href="#chronoair">ChronoAir · IoT / ESP32 ↗</a>
+        <a href="#resource">ReSource · Spring Boot ↗</a>
+        <a href="#jogo">{pt?'O jogo':'The game'} · libGDX ↗</a>
+        <h3>{pt?'Contato':'Contact'}</h3>
+        <a target="_blank" rel="noopener noreferrer" href={identity.linkedin}>LinkedIn ↗</a>
+        <a target="_blank" rel="noopener noreferrer" href={identity.github}>GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+</dialog>
+<script>
+  const profile=document.querySelector<HTMLDialogElement>('#profile')!;
+  const open=document.querySelector<HTMLButtonElement>('.profile-open')!;
+  open.hidden=false;
+  open.onclick=()=>{profile.showModal();profile.scrollTop=0};
+  profile.addEventListener('click', event => {
+    if (event.target !== profile) return;
+    const { left, right, top, bottom } = profile.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      profile.close();
+    }
+  });
+  profile.querySelector('button')!.onclick=()=>profile.close();
+  profile.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>profile.close()));
+</script>
+<style>
+  button { color:var(--signal); background:none; border:0; min-height:44px; padding:0; font-weight:650; }
+
+  button:hover,a:hover { color:var(--gold); }
+  dialog { width:min(54rem,94vw); max-height:90dvh; background:var(--cave); color:var(--paper); border:1px solid var(--metal); padding:0; border-radius:.8rem; }
+  header, section { padding:0 clamp(1.25rem,4vw,2.5rem); }
+  header { display:flex; align-items:center; justify-content:space-between; background:var(--deep); position:sticky; top:0; z-index:1; border-bottom:1px solid var(--metal); }
+  header button { font-size:1.8rem; width:44px; }
+  section { padding-block:2rem; }
+  h2 { font:600 2.3rem Cinzel,serif; }
+  strong { color:var(--gold); }
+  h3 { margin:1.8rem 0 .6rem; font-size:1.2rem; }
+  p { color:var(--mist); margin-top:.65rem; }
+  .columns { display:grid; grid-template-columns:1.1fr 1fr; gap:2rem; }
+  a { display:block; padding:.55rem 0; color:var(--signal); text-decoration:none; border-bottom:1px solid var(--metal); }
+  @media(max-width:650px){.columns { display:block; }}
+</style>

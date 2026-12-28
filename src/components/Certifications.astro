@@ -1,0 +1,49 @@
+---
+import { profiles, type Locale } from '../content/career';
+const { lang, compact = false } = Astro.props as { lang: Locale; compact?: boolean };
+const pt = lang === 'pt';
+const items = profiles[lang].certifications;
+---
+{items.length > 0 && (
+  <div class:list={['certifications', { compact }]}>
+    <h3>{pt ? 'Certificações' : 'Certifications'}</h3>
+    <ul>
+      {items.map(({ entry, name, organization, issued, expires }) => (
+        <li>
+          {entry.badge ? <img src={entry.badge} alt="" loading="lazy" /> :
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M10 18 7 29l9-5 9 5-3-11"/><circle cx="16" cy="12" r="10"/><path d="m11 12 3 3 7-7"/>
+            </svg>}
+          <div>
+            <strong>{name}</strong>
+            <span>{organization}</span>
+            <small>{pt ? 'Emissão' : 'Issued'} {issued}{expires && (pt ? ' · Validade ' : ' · Expires ') + expires}</small>
+            {entry.credentialUrl && <a href={entry.credentialUrl} target="_blank" rel="noopener noreferrer">
+              {pt ? 'Verificar credencial' : 'Verify credential'} ↗
+            </a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+<style>
+  .certifications { margin-top:2.25rem; color:var(--paper); overflow-wrap:anywhere; }
+  h3 { font:600 1.5rem var(--display); margin-bottom:.65rem; }
+  .compact { margin-top:1.8rem; }
+  .compact h3 { font:inherit; font-size:1.2rem; font-weight:700; margin-top:1.8rem; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:flex; gap:1rem; padding:1rem 0; border-top:1px solid var(--metal); line-height:1.5; }
+  img,svg { width:3.5rem; height:3.5rem; object-fit:contain; color:var(--gold); flex:none; }
+  img { width:clamp(5rem,8vw,7.5rem); height:auto; aspect-ratio:1; align-self:flex-start; }
+  .compact img { width:4.5rem; }
+  .compact svg { width:2rem; height:2rem; }
+  @media(max-width:480px) {
+    li { gap:.75rem; }
+    img,.compact img { width:3.75rem; }
+  }
+  strong { display:block; font:600 1.12em var(--display); }
+  span,small { display:block; color:var(--mist); margin-top:.25rem; }
+  a { display:inline-flex; align-items:center; min-height:44px; color:var(--signal); font-weight:600; text-underline-offset:.25em; }
+  a:hover { color:var(--gold); }
+</style>

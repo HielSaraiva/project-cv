@@ -34,3 +34,21 @@ Cada versão de idioma tem URL canônica própria e links alternativos por idiom
 - [ChronoAir](https://github.com/HielSaraiva/project-chronoair)
 - [ReSource](https://github.com/HielSaraiva/project-re-source)
 - [LinkedIn](https://www.linkedin.com/in/hielsaraiva/)
+
+## Prévia interativa
+
+Use Ctrl+K ou ⌘K para abrir o terminal. Os comandos têm uma lista fixa e não executam código. O modo recrutador resume o perfil. As arquiteturas permitem avançar por etapa ou acompanhar uma reprodução local. O site acompanha a preferência de movimento reduzido do sistema.
+
+O servidor Astro verifica o cache dos repositórios públicos na inicialização e a cada 24 horas. O build faz a mesma verificação. Para atualizar imediatamente, use `npm run github`. A versão estática contém o retrato do último build. Nenhum visitante consulta a API do GitHub.
+
+## Atualizar a carreira
+
+Edite `src/content/career.ts`. Os exemplos comentados abaixo de `entries` estão prontos para copiar. Use `AAAA-MM` e escreva nomes comuns como texto simples. Campos traduzidos aceitam `{ pt: '...', en: '...' }`.
+
+- **Troca de emprego.** Preencha o mês final do vínculo anterior em `end`. Adicione uma entrada `work` com empresa, cargo, início e `end: null`. O emprego aberto de início mais recente define o cargo da apresentação. Empregos paralelos podem continuar abertos.
+- **Mestrado.** Adicione uma entrada `education` com instituição, curso, início e `end: null`. A formação aparece junto do emprego. Ao concluir, informe o mês final e revise o resumo, se houver.
+- **Histórico.** Sem `end`, o evento é um marco pontual. O site ordena por início. O status é explícito, sem consulta ao relógio. Uma entrada com `end: null` aparece imediatamente como ativa.
+- **Conteúdo.** Use `technologies` para competências, `summary` para o resumo e `paragraphs` para relatos. Revise o tempo verbal ao encerrar um cargo. A função `skillGroups` concentra categorias e links. O bloco `identity` contém contatos, disponibilidade e caminhos de currículo.
+- **Currículos.** Os PDFs são documentos independentes. Substitua os dois arquivos em `public/cv` quando necessário. A alteração dos dados não reescreve os PDFs.
+
+Confira as duas versões em `/pt/` e `/en/` com `npm run dev`. Valide com `npm run check`, `npm test` e `npm run build`. A versão publicada só muda após uma nova implantação.

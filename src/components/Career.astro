@@ -1,0 +1,58 @@
+---
+import {profiles,type Locale} from '../content/career';
+const {lang, group = 'journey'} = Astro.props as {lang:Locale; group?:'journey'|'work'|'education'};
+const pt=lang==='pt';
+const milestones = profiles[lang][group];
+const heading = {
+  journey: pt ? 'Trajetória' : 'Journey',
+  work: pt ? 'Experiência profissional' : 'Work experience',
+  education: pt ? 'Formação acadêmica' : 'Education',
+}[group];
+---
+{milestones.length > 0 && <>
+{group !== 'journey' && <h3>{heading}</h3>}
+<ol aria-label={heading}>
+  {milestones.map(({date,organization,title,active,entry}) => <li class:list={[{active, illustrated: group === 'journey'}]}>
+    {group === 'journey' && (
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        {entry.type === 'work' ? (
+          <g>
+            <rect x="2" y="7" width="20" height="13" rx="2"/>
+            <path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M2 11q10 5 20 0M12 12v3"/>
+          </g>
+        ) : (
+          <path d="M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 10v7"/>
+        )}
+      </svg>
+    )}
+    <span>{date}{active && (entry.type === 'work' ? (pt ? ' · Atual' : ' · Present') : (pt ? ' · Em andamento' : ' · In progress'))}</span><strong>{organization}</strong>{title}
+  </li>)}
+</ol>
+</>}
+<style>
+  h3 { margin:1.8rem 0 .85rem; font-size:1.2rem; }
+  h3 + ol { margin-top:0; }
+  li:last-child { padding-bottom:0; }
+  ol { padding:0; margin:2.25rem 0 0 .4rem; list-style:none; }
+  li { padding:0 0 1.55rem 1.6rem; position:relative; color:var(--mist); line-height:1.45; }
+  li:not(:last-child)::after { content:""; position:absolute; top:.52rem; height:100%; left:0; width:2px; background:var(--signal); }
+  li::before { content:''; position:absolute; z-index:1; left:1px; transform:translateX(-50%); top:.23rem; width:.58rem; height:.58rem; border:1px solid var(--signal); background:var(--cave); border-radius:50%; }
+  .illustrated::before { display:none; }
+  .illustrated svg {
+    position:absolute; z-index:1; left:1px; top:.52rem; transform:translate(-50%,-50%);
+    width:24px; height:24px; padding:2px; color:var(--signal); background:var(--cave);
+  }
+  .illustrated.active svg { color:var(--gold); }
+  :global(#profile) li::before {
+    box-sizing:border-box;
+    width:10px;
+    height:10px;
+    left:-4px;
+    top:calc(.52rem - 5px);
+    transform:none;
+  }
+  li.active::before { background:var(--gold); border-color:var(--gold); box-shadow:0 0 12px color-mix(in srgb,var(--gold) 60%,transparent); }
+  span { display:block; color:var(--signal); font:600 .8rem var(--sans); letter-spacing:.07em; text-transform:uppercase; }
+  li.active span { color:var(--gold); }
+  strong { display:block; font:600 1.25rem var(--display); margin:.35rem 0 .2rem; color:var(--paper); }
+</style>
