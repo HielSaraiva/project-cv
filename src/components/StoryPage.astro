@@ -1,10 +1,21 @@
 ---
+import { identity, fullName } from '../content/career';
 import { stories } from '../content/story';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ChronoDemo from './ChronoDemo.astro';
 import GameDemo from './GameDemo.astro';
 import ResourceDemo from './ResourceDemo.astro';
 import ChapterMedia from './ChapterMedia.astro';
+import ResumeLink from './ResumeLink.astro';
+import Stack from './Stack.astro';
+import GithubActivity from './GithubActivity.astro';
+import Architecture from './Architecture.astro';
+import Profile from './Profile.astro';
+import SolderBot from './SolderBot.astro';
+import Terminal from './Terminal.astro';
+import Certifications from './Certifications.astro';
+import Career from './Career.astro';
+import Workbench from './Workbench.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
@@ -27,12 +38,12 @@ const labels = pt
       skip: 'Ir ao conteúdo',
       contact: 'Contato',
       connect: 'Vamos conversar?',
-      contactText: 'Estou aberto a oportunidades em backend, infraestrutura, IoT e sistemas embarcados.',
+      contactText: identity.availability.pt,
       source: 'Ver código no GitHub',
       experience: 'Ver trajetória no LinkedIn',
       language: 'Idioma',
       top: 'Voltar ao início',
-      short: { origens: 'Origens', jogo: 'O jogo', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Experiência', portfolio: 'Portfólio' },
+      short: { origens: 'Origens', jogo: 'O jogo', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Trajetória', portfolio: 'Portfólio' },
     }
   : {
       chapters: 'Chapters',
@@ -45,18 +56,18 @@ const labels = pt
       skip: 'Skip to content',
       contact: 'Contact',
       connect: 'Let’s talk',
-      contactText: 'I’m open to opportunities in backend, infrastructure, IoT and embedded systems.',
+      contactText: identity.availability.en,
       source: 'View source on GitHub',
       experience: 'View my experience on LinkedIn',
       language: 'Language',
       top: 'Back to the start',
-      short: { origens: 'Origins', jogo: 'The game', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Experience', portfolio: 'Portfolio' },
+      short: { origens: 'Origins', jogo: 'The game', chronoair: 'ChronoAir', resource: 'ReSource', experiencia: 'Journey', portfolio: 'Portfolio' },
     };
 
 const projectsMenu = [
-  { id: 'jogo', detail: pt ? 'Java e libGDX' : 'Java and libGDX', icon: 'M8 6h8q4 0 5 6l1 5q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-5q1-6 5-6ZM6 11h4M8 9v4m7-1h.2m2-2h.2' },
-  { id: 'chronoair', detail: pt ? 'Backend e IoT' : 'Backend and IoT', icon: 'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3' },
-  { id: 'resource', detail: pt ? 'Backend e infraestrutura' : 'Backend and infrastructure', icon: 'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5' },
+  { id: 'jogo', preview: 'jogo-gameplay-poster', detail: pt ? 'Java e libGDX' : 'Java and libGDX', icon: 'M8 6h8q4 0 5 6l1 5q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-5q1-6 5-6ZM6 11h4M8 9v4m7-1h.2m2-2h.2' },
+  { id: 'chronoair', preview: 'chronoair-montagem', detail: pt ? 'Backend e IoT' : 'Backend and IoT', icon: 'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3' },
+  { id: 'resource', preview: 'resource-doacao-poster', detail: pt ? 'Backend e infraestrutura' : 'Backend and infrastructure', icon: 'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5' },
 ] as const;
 
 function shortName(chapter: (typeof chapters)[number]): string {
@@ -64,25 +75,27 @@ function shortName(chapter: (typeof chapters)[number]): string {
 }
 ---
 
-<SiteLayout lang={lang} title={`Hiel Saraiva — ${intro.position}`} description={intro.summary}>
+<SiteLayout lang={lang} title={`${fullName} — ${intro.position}`} description={intro.summary}>
   <a class="skip-link" href="#conteudo">{labels.skip}</a>
   <header class="masthead">
     <div class="site-shell masthead-inner">
-      <a class="wordmark" href="#inicio" aria-label={`Hiel Saraiva · ${labels.home}`}><img src="/favicon-h-v2.svg" width="28" height="28" alt="" /><span>Hiel Saraiva</span></a>
+      <a class="wordmark" href="#inicio" aria-label={`${fullName} · ${labels.home}`}><img src="/favicon-h-v2.svg" width="28" height="28" alt="" /><span>{fullName}</span></a>
       <nav class="masthead-navigation" aria-label={labels.navigation}>
         <a class="masthead-index" href="#capitulos">{labels.chapters}</a>
         <details class="masthead-projects" data-projects>
           <summary><span class="wide-label">{labels.projects}</span><span class="compact-label">Menu</span></summary>
           <div class="masthead-projects-panel">
             <span class="compact-label menu-heading">{labels.projects}</span>
-            {projectsMenu.map(({ id, detail, icon }) => (
+            {projectsMenu.map(({ id, detail, icon, preview }) => (
               <a class="project-link" href={`#${id}`} data-chapter-link>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
                 <span><strong>{labels.short[id]}</strong><small>{detail}</small></span>
                 <span class="mini-arrow" aria-hidden="true"></span>
+                <img class="project-preview" loading="lazy" src={`/media/${preview}.webp`} alt="" />
               </a>
             ))}
             <div class="menu-shortcuts">
+              <ResumeLink lang={lang} expanded />
               <a href="#capitulos">{labels.chapters}</a>
               <a href="#experiencia">{labels.short.experiencia}</a>
               <a href="#contato">{labels.contact}</a>
@@ -93,6 +106,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
         <a class="masthead-contact" href="#contato">{labels.contact}</a>
       </nav>
       <div class="masthead-utilities">
+        <ResumeLink lang={lang} />
         <nav class="locale-switch" aria-label={labels.language}>
           {(['pt', 'en'] as const).map((option) => (
             <a
@@ -105,33 +119,24 @@ function shortName(chapter: (typeof chapters)[number]): string {
             >{option === 'pt' ? 'PT' : 'EN'}</a>
           ))}
         </nav>
+        <Terminal lang={lang} />
         <ThemeToggle lang={lang} />
       </div>
     </div>
+    <a class="reading-label" data-action={lang === "pt" ? "Voltar ao início do capítulo" : "Back to the start of the chapter"} hidden></a>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
 
   <main id="conteudo" tabindex="-1">
     <section class="cover" id="inicio" aria-labelledby="cover-title">
       <figure class="cover-plate">
-        <picture>
-          <source media="(max-width: 700px)" srcset="/art/chronoair-prototypes-mobile-v2.webp" />
-          <img
-            class="cover-art"
-            src="/art/chronoair-prototypes-v2.webp"
-            alt=""
-            width="1672"
-            height="941"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </picture>
+        <Workbench lang={lang} />
         <div class="cover-scrim" aria-hidden="true"></div>
       </figure>
       <div class="site-shell cover-body">
         <div class="cover-text">
           <p class="cover-kicker">{intro.title}</p>
-          <h1 id="cover-title">Hiel <span>Saraiva</span></h1>
+          <h1 id="cover-title">{identity.firstName} <span>{identity.lastName}</span></h1>
           <p class="cover-discipline">{intro.position}</p>
           <p class="cover-summary">{intro.summary}</p>
           <div class="cover-actions">
@@ -141,6 +146,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
             </a>
             <a class="quiet-link" href="#chronoair">{labels.direct}</a>
           </div>
+          <button class="profile-open" aria-haspopup="dialog" hidden>{pt?'Modo recrutador':'Recruiter view'} <span>↗</span></button>
         </div>
       </div>
     </section>
@@ -172,19 +178,25 @@ function shortName(chapter: (typeof chapters)[number]): string {
                 {chapter.kicker && <p class="chapter-kicker">{chapter.kicker}</p>}
               </div>
               <div class="chapter-reading">
-                <p class="chapter-summary">{chapter.summary}</p>
+                <div>
+                  <p class="chapter-summary">{chapter.summary}</p>
+                  {chapter.id === 'experiencia' && <><Career lang={lang} /><Certifications lang={lang} /></>}
+                </div>
                 <div class="chapter-prose">
                   {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-                  {chapter.id === 'experiencia' && <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/hielsaraiva/">{labels.experience}<span class="mini-arrow" aria-hidden="true"></span></a>}
+                  {chapter.id === 'experiencia' && <a class="source-link" target="_blank" rel="noopener noreferrer" href={identity.linkedin}>{labels.experience}<span class="mini-arrow" aria-hidden="true"></span></a>}
                   {chapter.id === 'resource' && <div class="chapter-site-link">
                     <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://resource.hiel.dev/">{labels.visitResource}<span class="mini-arrow" aria-hidden="true"></span></a>
                   </div>}
                   {chapter.href && <a class="source-link" target="_blank" rel="noopener noreferrer" href={chapter.href} aria-label={`${labels.source}: ${shortName(chapter)}`}>{labels.source}<span class="mini-arrow" aria-hidden="true"></span></a>}
                 </div>
               </div>
+              {(chapter.id === 'jogo' || chapter.id === 'chronoair' || chapter.id === 'resource') && <Architecture id={chapter.id} lang={lang} />}
               {chapter.id === 'jogo' && <GameDemo lang={lang} />}
               {chapter.id === 'chronoair' && <ChronoDemo lang={lang} />}
               {chapter.id === 'resource' && <ResourceDemo lang={lang} />}
+              {chapter.id === 'experiencia' && <Stack lang={lang} />}
+              {chapter.id === 'portfolio' && <GithubActivity lang={lang} />}
               <ChapterMedia chapterId={chapter.id} lang={lang} />
             </div>
           </div>
@@ -197,18 +209,27 @@ function shortName(chapter: (typeof chapters)[number]): string {
         <div>
           <h2>{labels.connect}</h2>
           <p>{labels.contactText}</p>
+          <nav aria-label={labels.contact}>
+          <ResumeLink lang={lang} />
+          <a class="source-link" target="_blank" rel="noopener noreferrer" href={identity.linkedin}>LinkedIn <span class="mini-arrow" aria-hidden="true"></span></a>
+          <a class="source-link" target="_blank" rel="noopener noreferrer" href={identity.github}>GitHub <span class="mini-arrow" aria-hidden="true"></span></a>
+          </nav>
+          <a class="quiet-link" href="#inicio">{labels.top}</a>
         </div>
-        <nav aria-label={labels.contact}>
-          <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/hielsaraiva/">LinkedIn <span class="mini-arrow" aria-hidden="true"></span></a>
-          <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://github.com/HielSaraiva">GitHub <span class="mini-arrow" aria-hidden="true"></span></a>
-        </nav>
-        <a class="quiet-link" href="#inicio">{labels.top}</a>
+        <SolderBot lang={lang} />
       </div>
+      <small class="site-shell copyright">
+        <span>© <time>{new Date().getFullYear()}</time> {fullName}.</span>{" "}
+        {lang === 'pt' ? 'Todos os direitos reservados.' : 'All rights reserved.'}
+      </small>
     </footer>
   </main>
+  <Profile lang={lang} />
 </SiteLayout>
 
 <script>
+  const year = document.querySelector('.copyright time');
+  if (year) year.textContent = String(new Date().getFullYear());
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]')];
   const language = document.querySelector<HTMLAnchorElement>('[data-language]');
@@ -259,6 +280,8 @@ function shortName(chapter: (typeof chapters)[number]): string {
   const contact = document.getElementById('contato');
   const chapterIndex = document.getElementById('capitulos');
   const sections = [chapterIndex, ...chapters, contact].filter((section) => section !== null);
+  const label = document.querySelector<HTMLAnchorElement>('.reading-label')!;
+
   let activeHash: string | null = null;
 
   function refreshActiveSection() {
@@ -277,6 +300,15 @@ function shortName(chapter: (typeof chapters)[number]): string {
     header?.style.setProperty('--read', String(Math.min(1, Math.max(0, scrollY / Math.max(1, distance)))));
     if (hash === activeHash) return;
     activeHash = hash;
+    const index=chapters.findIndex(c=>'#'+c.id===hash);
+    label.hidden=index<0;
+    const title=links.find(a=>a.hash===hash&&a.closest('.chapter-index'))?.lastChild?.textContent?.trim();
+    label.textContent=index<0?'':`${index+1} / ${chapters.length}  ·  ${title}`;
+    if (index >= 0) {
+      label.href = hash;
+      label.title = `${label.dataset.action} · ${title}`;
+      label.setAttribute('aria-label', `${label.dataset.action} · ${label.textContent}`);
+    }
     for (const chapter of chapters) chapter.toggleAttribute('data-current', hash === '#' + chapter.id);
     for (const link of links) {
       if (link.hash === hash) link.setAttribute('aria-current', 'location');
@@ -354,9 +386,10 @@ function shortName(chapter: (typeof chapters)[number]): string {
       gsap.registerPlugin(ScrollTrigger);
       const media = gsap.matchMedia();
       media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.to('.cover-art', {
+        gsap.to('.camera', {
           yPercent: 7,
-          scale: 1.065,
+          scale: 1.13,
+          transformOrigin: '65% 65%',
           ease: 'none',
           scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: .8 },
         });

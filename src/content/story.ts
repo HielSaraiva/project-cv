@@ -1,4 +1,5 @@
-export type Locale = 'pt' | 'en';
+import { profiles, identity, type Locale } from './career.ts';
+export type {Locale};
 export type ChapterId = 'origens' | 'jogo' | 'chronoair' | 'experiencia' | 'resource' | 'portfolio';
 
 type Chapter = {
@@ -24,11 +25,7 @@ const repositories = {
 
 export const stories: Record<Locale, Story> = {
   pt: {
-    intro: {
-      title: 'De um PC desmontado a sistemas conectados',
-      position: 'Analista de Sistemas Jr',
-      summary: 'Trabalho com Java e Spring em sistemas AMI e medição inteligente. Sou graduado em Engenharia de Computação pelo IFCE, campus Fortaleza.',
-    },
+    intro: profiles.pt.intro,
     chapters: [
       {
         id: 'origens',
@@ -67,17 +64,6 @@ export const stories: Record<Locale, Story> = {
         href: repositories.chronoair,
       },
       {
-        id: 'experiencia',
-        title: 'Da bancada ao trabalho',
-        kicker: 'Experiência profissional · LAPADA, Eletra e Gridtech',
-        summary: 'O trabalho no ChronoAir abriu as portas para minhas primeiras experiências profissionais.',
-        paragraphs: [
-          'O ChronoAir ainda estava em desenvolvimento quando consegui um estágio no LAPADA, o Laboratório de Pesquisa e Desenvolvimento Aplicado em Automação. De julho a outubro de 2025, trabalhei no laboratório enquanto avançava na reta final do TCC. No estágio, meu foco foi fazer o ESP32 se reconectar automaticamente ao Wi-Fi e ao broker MQTT. Também refiz a interface web com Bootstrap, tornando-a responsiva e mais fácil de usar, e usei Chart.js para criar dashboards interativos.',
-          'Do laboratório, passei para a indústria. Em novembro de 2025, comecei um estágio na Eletra Energy Solutions, em P&D de Sistemas AMI. Trabalhei com testes de integração em Java e Spring, usando JUnit, Testcontainers e Mockito em microsserviços com SAGA. Para validar novas versões, implantei e atualizei em QA sistemas Java como o ORCA, o sistema proprietário de coleta de dados de medidores (Meter Data Collection, MDC) da Eletra e do Grupo Hexing, e configurei seus serviços e os medidores de teste. Além disso, validei integrações REST, SOAP e FTP/SFTP e documentei o fluxo de microsserviços para novos desenvolvedores. Também acompanhei a disponibilidade dos medidores e o crescimento das bases para ajudar a diagnosticar incidentes.',
-          'Depois de um ano e dois meses na Eletra, fui efetivado no Instituto Gridtech — Inovação e Tecnologia em Pesquisa e Desenvolvimento, ligado à Eletra. Essa efetivação foi um reflexo do meu empenho durante o estágio.',
-        ],
-      },
-      {
         id: 'resource',
         title: 'ReSource',
         kicker: 'Backend e infraestrutura · ReSource',
@@ -90,24 +76,24 @@ export const stories: Record<Locale, Story> = {
         href: repositories.resource,
       },
       {
+        id: 'experiencia',
+        ...profiles.pt.chapter,
+      },
+      {
         id: 'portfolio',
         title: 'Um lugar para percorrer a história',
         kicker: 'Capítulo atual · Portfólio',
         summary: 'Este site reúne as decisões, os experimentos e os projetos que me trouxeram até aqui.',
         paragraphs: [
           'Quis que o próprio portfólio ajudasse a explicar como penso. Cada demonstração dá ao visitante uma forma de experimentar uma decisão técnica antes de olhar o código.',
-          'Quero continuar desenvolvendo esse tipo de projeto. Por isso, busco oportunidades em backend, IoT, sistemas embarcados e infraestrutura. Para conversar sobre uma vaga ou um projeto, me encontre no LinkedIn ou no GitHub.',
+          identity.closing.pt,
         ],
         href: repositories.portfolio,
       },
     ],
   },
   en: {
-    intro: {
-      title: 'From a PC in pieces to connected systems',
-      position: 'Junior Systems Analyst',
-      summary: 'I work with Java and Spring on AMI systems and smart metering. I hold a degree in Computer Engineering from IFCE’s Fortaleza campus.',
-    },
+    intro: profiles.en.intro,
     chapters: [
       {
         id: 'origens',
@@ -146,17 +132,6 @@ export const stories: Record<Locale, Story> = {
         href: repositories.chronoair,
       },
       {
-        id: 'experiencia',
-        title: 'From the workbench to the workplace',
-        kicker: 'Professional experience · LAPADA, Eletra and Gridtech',
-        summary: 'My work on ChronoAir opened the door to my first professional experiences.',
-        paragraphs: [
-          'ChronoAir was still in development when I earned an internship at LAPADA, the Laboratory of Applied Research and Development in Automation. From July to October 2025, I worked at the lab while finishing my capstone. My focus during the internship was making the ESP32 reconnect automatically to Wi-Fi and the MQTT broker. I also rebuilt the web interface with Bootstrap to make it responsive and easier to use, and used Chart.js to build interactive dashboards.',
-          'From the lab, I moved into industry. In November 2025, I started an internship at Eletra Energy Solutions in AMI Systems R&D. I worked on Java and Spring integration tests using JUnit, Testcontainers and Mockito in SAGA-based microservices. To validate new releases, I deployed and updated Java systems in QA, including ORCA, the proprietary Meter Data Collection (MDC) system from Eletra and the Hexing Group, and configured its services and test meters. I also validated REST, SOAP and FTP/SFTP integrations, and documented the microservices workflow for new developers. I also tracked meter availability and database growth to help diagnose incidents.',
-          'After one year and two months at Eletra, I moved into a permanent position at Gridtech Institute — Innovation and Technology in Research and Development, an institute affiliated with Eletra. This reflected the effort I put into my internship.',
-        ],
-      },
-      {
         id: 'resource',
         title: 'ReSource',
         kicker: 'Backend and infrastructure · ReSource',
@@ -169,13 +144,17 @@ export const stories: Record<Locale, Story> = {
         href: repositories.resource,
       },
       {
+        id: 'experiencia',
+        ...profiles.en.chapter,
+      },
+      {
         id: 'portfolio',
         title: 'A place to walk through the story',
         kicker: 'Current chapter · Portfolio',
         summary: 'This site brings together the decisions, experiments and projects that got me here.',
         paragraphs: [
           'I wanted the portfolio itself to show how I think. Each demo gives visitors a way to try a technical decision before opening the code.',
-          'I want to keep building projects like these, so I’m looking for roles in backend, IoT, embedded systems and infrastructure. If you’d like to talk about a role or a project, you can find me on LinkedIn or GitHub.',
+          identity.closing.en,
         ],
         href: repositories.portfolio,
       },

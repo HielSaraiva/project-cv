@@ -72,6 +72,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
                 })}
                 <a href={asset.src}>{labels.fallback}: {asset.caption[lang]}</a>
               </video>
+              <button class="expand-film" hidden>{lang==='pt'?'Abrir na galeria':'Open gallery'} ⤢</button>
               <figcaption id={captionId}>{asset.caption[lang]}</figcaption>
             </figure>
           );
@@ -95,56 +96,77 @@ function displayRatio({ width, height }: ChapterPhoto): string {
         ))}
       </div>
     )}
-    {photos.length > 0 && (
-      <dialog class="archive-lightbox" aria-labelledby={`lightbox-${chapterId}`}>
-        <button type="button" class="archive-close" aria-label={labels.close} autofocus><span aria-hidden="true">×</span></button>
-        <figure>
-          <img class="archive-lightbox-image" alt="" />
-          <figcaption id={`lightbox-${chapterId}`}></figcaption>
-        </figure>
-      </dialog>
-    )}
+    <dialog class="archive-lightbox" aria-labelledby={`lightbox-${chapterId}`}>
+      <div class="gallery-tools">
+        <button data-prev aria-label={lang==='pt'?'Anterior':'Previous'}>←</button>
+        <span aria-live="polite"></span>
+        <button data-next aria-label={lang==='pt'?'Próximo':'Next'}>→</button>
+        <button class="archive-close" aria-label={labels.close} autofocus>×</button>
+      </div>
+      <figure><div class="display"></div><figcaption id={`lightbox-${chapterId}`}></figcaption></figure>
+    </dialog>
   </section>
 )}
-
 <script>
-  for (const archive of document.querySelectorAll('.chapter-archive')) {
-    const dialog = archive.querySelector<HTMLDialogElement>('.archive-lightbox');
-    const fullImage = dialog?.querySelector<HTMLImageElement>('.archive-lightbox-image');
-    const fullCaption = dialog?.querySelector('figcaption');
-    const close = dialog?.querySelector<HTMLButtonElement>('.archive-close');
-    if (!dialog || typeof dialog.showModal !== 'function' || !fullImage || !fullCaption || !close) continue;
-
-    let trigger: HTMLAnchorElement | null = null;
-    for (const photo of archive.querySelectorAll('.archive-photograph')) {
-      const preview = photo.querySelector<HTMLImageElement>('img');
-      const caption = photo.querySelector('figcaption');
-      const link = photo.querySelector<HTMLAnchorElement>('.archive-photo-action');
-      if (!preview || !caption || !link) continue;
-      link.setAttribute('aria-haspopup', 'dialog');
-      photo.classList.add('archive-photo-interactive');
-
-      const open = (event: MouseEvent) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        trigger = link;
-        fullImage.alt = preview.alt;
-        fullCaption.textContent = caption.textContent;
-        fullImage.src = link.href;
-        dialog.showModal();
-      };
-
-      link.addEventListener('click', open);
-      preview.addEventListener('click', open);
+  for(const archive of document.querySelectorAll('.chapter-archive')){
+    const dialog=archive.querySelector('dialog')!;
+    const stage=dialog.querySelector<HTMLElement>('.display')!;
+    const items=[...archive.querySelectorAll<HTMLElement>('.archive-film,.archive-photograph')];
+    let index=0;
+    let origin:HTMLElement;
+    function clear(){
+      stage.querySelector('video')?.pause();
+      stage.replaceChildren();
     }
-
-    close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => {
-      if (event.target !== dialog) return;
-      const { left, right, top, bottom } = dialog.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    function show(i:number){
+      clear();
+      index=(i+items.length)%items.length;
+      const item=items[index];
+      const media=item.querySelector<HTMLVideoElement|HTMLImageElement>('video,img')!;
+      const copy=media.cloneNode(true) as HTMLVideoElement|HTMLImageElement;
+      copy.className='archive-lightbox-image';
+      stage.append(copy);
+      if(copy instanceof HTMLVideoElement && media instanceof HTMLVideoElement){
+        media.pause();
+        copy.preload='metadata';
+        copy.currentTime=media.currentTime;
+        copy.muted=media.muted;
+      }
+      dialog.querySelector('figcaption')!.textContent=item.querySelector('figcaption')!.textContent;
+      dialog.querySelector('span')!.textContent=(index+1)+' / '+items.length;
+    }
+    items.forEach((item,i)=>{
+      const control=item.querySelector<HTMLElement>('.expand-film,.archive-photo-action')!;
+      if(item.querySelector('img'))item.classList.add('archive-photo-interactive');
+      control.hidden=false;
+      control.setAttribute('aria-haspopup','dialog');
+      function open(e:MouseEvent){
+        if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+        e.preventDefault();origin=control;
+        document.querySelectorAll('video').forEach(v=>v.pause());
+        show(i);dialog.showModal();
+      }
+      control.onclick=open;
+      item.querySelector('img')?.addEventListener('click',open);
     });
-    dialog.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
+    const prev=dialog.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next=dialog.querySelector<HTMLButtonElement>('[data-next]')!;
+    prev.hidden=next.hidden=items.length<2;
+    prev.onclick=()=>show(index-1); next.onclick=()=>show(index+1);
+    dialog.querySelector<HTMLButtonElement>('.archive-close')!.onclick=()=>dialog.close();
+    dialog.onclose=()=>{clear();origin?.focus({preventScroll:true})};
+    dialog.onclick=e=>{if(e.target===dialog) dialog.close()};
+    dialog.onkeydown=e=>{
+      if(e.target instanceof HTMLVideoElement || items.length<2)return;
+      if(e.key==='ArrowRight')show(index+1);
+      if(e.key==='ArrowLeft')show(index-1);
+    };
+    let x=0,y=0;
+    dialog.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};
+    dialog.ontouchend=e=>{
+      const dx=e.changedTouches[0].clientX-x;
+      if(items.length>1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y)*2)show(index+(dx<0?1:-1));
+    };
   }
 </script>
 
@@ -239,7 +261,12 @@ function displayRatio({ width, height }: ChapterPhoto): string {
   .archive-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0 0 .75rem auto; font: 600 1.65rem/1 var(--sans); }
   .archive-lightbox figure { display: grid; justify-items: center; gap: .65rem; }
 
-  .archive-lightbox-image {
+  .gallery-tools {display:flex;align-items:center;gap:1rem;margin-bottom:.6rem}
+  .gallery-tools button,.expand-film {min-width:44px;min-height:44px;color:var(--signal);background:var(--deep);border:1px solid var(--metal);border-radius:4px;}
+  .gallery-tools .archive-close {margin:0 0 0 auto}
+  .expand-film {margin-top:.4rem;padding:.4rem .75rem}
+  .display {max-width:100%;min-width:0}
+  .display :global(.archive-lightbox-image) {
     width: auto;
     max-width: 100%;
     max-height: max(8rem, calc(100dvh - 10rem));
