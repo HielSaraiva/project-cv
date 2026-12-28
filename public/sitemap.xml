@@ -2,4 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hiel.dev/pt/</loc></url>
   <url><loc>https://hiel.dev/en/</loc></url>
+  <url><loc>https://hiel.dev/pt/projetos/chronoair/</loc></url>
+  <url><loc>https://hiel.dev/pt/projetos/resource/</loc></url>
+  <url><loc>https://hiel.dev/pt/projetos/jogo/</loc></url>
+  <url><loc>https://hiel.dev/en/projetos/chronoair/</loc></url>
+  <url><loc>https://hiel.dev/en/projetos/resource/</loc></url>
+  <url><loc>https://hiel.dev/en/projetos/jogo/</loc></url>
 </urlset>

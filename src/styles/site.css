@@ -749,7 +749,7 @@ p { max-width: 68ch; }
 .chapter-marker { margin-left: 1.2rem; }
 .chapter-marker span {
   position: sticky;
-  top: calc(var(--header-height) + 1.5rem);
+  top: calc(var(--header-height) + 2.6rem);
   border-radius: 50%;
   color: var(--mist);
   border-color: var(--metal);
@@ -841,8 +841,8 @@ p { max-width: 68ch; }
 }
 
 @media(prefers-reduced-motion:no-preference) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
-  ::view-transition-new(root) { animation:illuminate .56s cubic-bezier(.4,0,.15,1) both; }
+  html.theme-switch::view-transition-old(root), html.theme-switch::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+  html.theme-switch::view-transition-new(root) { animation:illuminate .42s cubic-bezier(.4,0,.15,1) both; }
   @keyframes illuminate {
     from { clip-path:circle(0 at var(--switch-origin)); }
     to { clip-path:circle(145vmax at var(--switch-origin)); }
@@ -949,4 +949,37 @@ dialog::backdrop { background:#030a10cc; backdrop-filter:blur(6px); }
   .cover-text {width:36vw}
   .cover h1 {font-size:7.7vw}
   .cover-plate .camera {mask-image:linear-gradient(0deg,transparent,#000 21%,#000 78%,transparent)}
+}
+
+.case-link { display:inline-flex; align-items:center; min-height:46px; padding:.55rem 1rem; margin:1rem 1rem 0 0; color:var(--cave); background:var(--gold); font-weight:700; text-decoration:none; border-radius:5px; }
+.case-link:hover { background:var(--signal); }
+
+.project-reading {grid-template-columns:1fr 1.05fr;align-items:center}
+.project-reading .chapter-prose {grid-area:1 / 1}
+.project-reading .chapter-summary {font-size:clamp(1.25rem,1.8vw,1.6rem);color:var(--paper)}
+.project-reading .project-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.3rem;margin-top:1.4rem}
+.project-reading .project-actions a {margin:0}
+@media(max-width:850px){
+  .project-reading {display:block}
+  .project-reading .chapter-prose {margin-top:1rem}
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.theme-switch) .opening .case-photo,
+  html:not(.theme-switch) [data-current] .case-photo {view-transition-name:var(--shared)}
+  html:not(.theme-switch)::view-transition-group(*) {animation-duration:.46s;animation-timing-function:cubic-bezier(.2,.72,.2,1)}
+  html:not(.theme-switch)::view-transition-new(root) {animation:study-enter .42s ease-out both}
+  @keyframes study-enter {from {opacity:0} 30% {opacity:0} to {opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open]:not(:has(dialog)) {animation:dialog-arrive .18s ease-out}
+  @keyframes dialog-arrive {from{opacity:0;translate:0 5px}}
+  @media (hover:hover) {
+    :is(.theme-toggle,.project-link,.masthead-utilities a) svg {transition:transform .2s ease-out}
+    :is(.theme-toggle,.project-link,.masthead-utilities a):hover svg {transform:translateY(-2px)}
+  }
 }

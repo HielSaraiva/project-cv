@@ -6,16 +6,16 @@ const groups = profiles[lang].groups;
 ---
 <section id="stack" aria-labelledby="stack-title">
   <h3 id="stack-title">{pt ? 'Tecnologias na prática' : 'Technologies in practice'}</h3>
-  <p>{pt ? 'Os capítulos mostram o contexto dos projetos. Os links do GitHub abrem em uma nova aba.' : 'Chapters explain the projects. GitHub links open in a new tab.'}</p>
+  <p>{pt ? 'Os estudos mostram como usei cada tecnologia. Os links do GitHub abrem em uma nova aba.' : 'Case studies show how I used each technology. GitHub links open in a new tab.'}</p>
   {groups.map(([area, tools, examples]) => (
     <div>
       <strong>{area}</strong>
       <span>{tools}</span>
       {examples.length > 0 && <ul>
         {examples.map(({ name, url, evidence }) => (
-          <li><a href={url} target={url.startsWith('#') ? undefined : '_blank'} rel="noopener">
+          <li><a href={url.startsWith('#') ? `/${lang}/projetos/${url.slice(1)}/` : url} target={url.startsWith('#') ? undefined : '_blank'} rel="noopener">
             <b>{name} <small>{evidence}</small></b>
-            <em>{url.startsWith('#') ? (pt ? 'Ver capítulo' : 'View chapter') : 'GitHub ↗'}</em>
+            <em>{url.startsWith('#') ? (pt ? 'Ver estudo' : 'Case study') : 'GitHub ↗'}</em>
           </a></li>
         ))}
       </ul>}

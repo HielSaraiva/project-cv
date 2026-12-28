@@ -40,7 +40,8 @@ const label = lang === 'pt' ? 'Tema claro' : 'Light theme';
       if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         const rect = button.getBoundingClientRect();
         root.style.setProperty('--switch-origin', `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`);
-        document.startViewTransition(toggle);
+        root.classList.add('theme-switch');
+        document.startViewTransition(toggle).finished.finally(()=>root.classList.remove('theme-switch'));
       } else toggle();
       if (touchClick) button.blur();
     });

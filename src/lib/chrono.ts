@@ -1,13 +1,12 @@
 /** Educational local simulation. No commands, emails or signals leave the browser. */
 export type CommandStage = 'queued' | 'processing' | 'mqtt' | 'esp32' | 'completed';
-export type ChronoAction = 'on' | 'off' | 'temperature';
+export type ChronoAction = 'on' | 'off';
 
 export interface ChronoCommand {
   readonly id: string;
   readonly label: string;
   readonly device: string;
   readonly action: ChronoAction;
-  readonly temperature?: number;
   readonly stage: CommandStage;
   /** A simulation step, not a timestamp measured from the real project. */
   readonly submittedAtStep: number;
@@ -88,7 +87,7 @@ export function dispatchChrono(state: ChronoState, event: ChronoEvent): ChronoSt
     case 'enqueue-batch': {
       const templates = [
         { label: 'Ligar sala 01', device: 'Sala 01', action: 'on' as const },
-        { label: 'Ajustar laboratório para 22 °C', device: 'Laboratório', action: 'temperature' as const, temperature: 22 },
+        { label: 'Ligar laboratório', device: 'Laboratório', action: 'on' as const },
         { label: 'Desligar sala 02', device: 'Sala 02', action: 'off' as const },
       ];
       const commands = templates.map((template, index): ChronoCommand => ({

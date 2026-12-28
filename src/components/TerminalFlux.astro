@@ -1,0 +1,63 @@
+---
+const Tag=Astro.props.decorative?'span':'button';
+const pt=Astro.props.lang==='pt';
+---
+<Tag type={Astro.props.decorative?undefined:"button"} data-perch={Astro.props.decorative?undefined:true} aria-hidden={Astro.props.decorative?"true":undefined} aria-label={Astro.props.decorative?undefined:pt?'Pedir uma dica ao Flux':'Ask Flux for a hint'} title="Flux">
+  <svg viewBox="0 0 56 39" shape-rendering="crispEdges" aria-hidden="true">
+    <g class="face">
+      <path fill="#183342" d="M30 11V5h5V2h3v6h-5v3z"/>
+      <path fill="#ffae54" d="M33 1h7v6h-7z"/><path fill="#fff9cc" d="M34 2h3v2h-3z"/>
+      <path fill="#0b2129" d="M10 9h26v3h4v3h3v14h-4v4h-4v4H10v-4H6v-4H3V15h3v-3h4z"/>
+      <path fill="#ed8c45" d="M3 17h4v9H3zM39 17h4v9h-4z"/>
+      <path fill="#47b8a6" d="M12 10h22v3h4v16h-4v4H12v-4H8V13h4z"/>
+      <path fill="#a1fcdc" d="M12 10h19v2H12zM8 13h5v2H8z"/>
+      <path fill="#091b2a" d="M13 15h20v2h2v11h-2v2H13v-2h-2V17h2z"/>
+      <path class="eyes" fill="#a1ffdd" d="M15 19h4v7h-4zM27 19h4v7h-4z"/>
+      <path class="closed" fill="#a1ffdd" d="M14 23h6v2h-6zM26 23h6v2h-6z"/>
+      <path fill="#87dbc5" d="M21 25h4v1h-4z"/>
+      <path fill="#ff9369" d="M13 26h3v1h-3zM30 26h3v1h-3z"/>
+    </g>
+    <path fill="#227579" d="M8 33h9v6H8zM29 33h9v6h-9z"/>
+    <path fill="#86e6ca" d="M8 33h9v3H8zM29 33h9v3h-9z"/>
+    <path class="question" fill="#ffa958" d="M44 5h9v3h3v6h-3v3h-3v3h-3v-6h5V9h-6v2h-3V5zm3 17h3v3h-3z"/>
+    <g class="solder"><path fill="#ff9953" d="M36 20h5v4h4v4h-5v-4h-4z"/><path fill="#b1caca" d="M44 27h3v3h3v3h-3v-3h-3z"/><path fill="#ffd461" d="M52 30h2v4h-2zm-3 5h3v3h-3zm5 0h2v2h-2z"/></g>
+    <path class="burst" fill="#ffbf65" d="M48 8h3v4h4v3h-4v4h-3v-4h-4v-3h4zM4 1h2v3h3v2H6v3H4V6H1V4h3z"/>
+    <path class="heart" fill="#f17961" d="M44 7h4v2h2V7h4v2h2v5h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2V9h2z"/>
+    <path class="zzz" fill="#40b79e" d="M42 10h6v2h-2v2h-2v2h4v2h-6v-4h2v-2h-2zM49 1h6v2h-2v2h-2v2h4v2h-6V5h2V3h-2z"/>
+    <g class="cup">
+      <path fill="#ffb966" d="M41 23h11v2h4v6h-4v3H41z"/>
+      <path fill="#654128" d="M42 24h9v2h-9zM52 27h2v2h-2z"/>
+      <path fill="#76b5b0" d="M43 14h2v4h-2zM45 18h2v3h-2zM48 12h2v4h-2zM50 16h2v4h-2z"/>
+    </g>
+  </svg>
+</Tag>
+<style>
+  button {position:absolute;z-index:1;right:2.6rem;bottom:calc(100% - 6px);width:88px;padding:0;border:0;background:none;cursor:pointer}
+  svg {width:100%;display:block;overflow:visible}
+  .question,.solder,.burst {display:none}
+  [data-state="confused"] .question,:global([data-effect="capacitor"]) .solder,:global([data-effect="stars"]) .burst,:global([data-effect="complete"]) .burst {display:block}
+  [data-state="confused"] .face {transform:rotate(-8deg);transform-origin:center}
+  @media(prefers-reduced-motion:no-preference){
+    .burst,.question {animation:bob .5s steps(3) 4 alternate}
+    .solder {animation:bob .35s steps(2) 6 alternate}
+    :global([data-effect="complete"]) .face,[data-state="complete"] .face {animation:cheer .5s steps(4) 6 alternate}
+    @keyframes cheer {to{transform:translateY(-6px)}}
+  }
+  .heart,.zzz,.cup,.closed,[data-state="nap"] .eyes {display:none}
+  [data-state="nap"] :is(.zzz,.closed),[data-state="coffee"] .cup,[data-state="love"] .heart {display:block}
+  @media(prefers-reduced-motion:no-preference){
+    .face {animation:peek .4s steps(5) both}
+    .eyes {animation:blink-eyes 4.3s steps(1) infinite;transform-origin:23px 23px}
+    .heart {animation:bob 1s steps(3) 2 alternate}
+    [data-state="nap"] .face {animation:nap 2s steps(2) infinite alternate}
+    [data-state="coffee"] .face {animation:sip 1.3s steps(4) 2;transform-origin:23px 32px}
+    button:hover .face {translate:0 -2px}
+    @keyframes peek {from{opacity:0;transform:translateY(6px)}}
+    @keyframes blink-eyes {0%,94%{transform:scaleY(1)}90%{transform:scaleY(.18)}}
+    @keyframes bob {to{transform:translateY(-4px)}}
+    @keyframes nap {to{transform:translateY(3px)}}
+    @keyframes sip {50%{transform:rotate(7deg)}}
+  }
+  @media(max-height:560px){button{width:62px;right:2.1rem}}
+  @media(max-height:380px){button{width:52px;right:2.3rem;bottom:calc(100% - 11px)}}
+</style>

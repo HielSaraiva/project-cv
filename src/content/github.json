@@ -2,11 +2,11 @@
   {
     "name": "project-cv",
     "languages": [
-      "TypeScript",
       "Astro",
+      "TypeScript",
       "CSS"
     ],
-    "pushed": "2026-12-27T23:10:39Z",
+    "pushed": "2026-12-28T00:54:19Z",
     "url": "https://github.com/HielSaraiva/project-cv"
   },
   {
@@ -20,21 +20,25 @@
     "url": "https://github.com/HielSaraiva/project-re-source"
   },
   {
-    "name": "project-chronoair",
+    "name": "challenge-gogroup",
     "languages": [
-      "HTML",
-      "Python",
-      "C++"
+      "TypeScript",
+      "CSS",
+      "JavaScript"
     ],
-    "pushed": "2025-08-17T22:55:41Z",
-    "url": "https://github.com/HielSaraiva/project-chronoair"
+    "pushed": "2026-10-22T08:38:39Z",
+    "url": "https://github.com/HielSaraiva/challenge-gogroup"
   },
   {
-    "name": "project-supernintendo-style-game",
-    "languages": [
-      "Java"
-    ],
-    "pushed": "2025-03-16T14:17:07Z",
-    "url": "https://github.com/HielSaraiva/project-supernintendo-style-game"
+    "name": "project-taco-cloud",
+    "languages": [],
+    "pushed": "2026-09-20T13:52:57Z",
+    "url": "https://github.com/HielSaraiva/project-taco-cloud"
+  },
+  {
+    "name": "HielSaraiva",
+    "languages": [],
+    "pushed": "2026-09-20T13:51:22Z",
+    "url": "https://github.com/HielSaraiva/HielSaraiva"
   }
 ]

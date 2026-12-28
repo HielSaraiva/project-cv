@@ -1,3 +1,4 @@
+import {unlock} from '../lib/achievements';
 type Point = { x: number; y: number };
 type HeadingMode = 'fixed' | 'guided';
 type FlightPhase = 'ready' | 'running' | 'paused' | 'reached';
@@ -61,7 +62,7 @@ function intersectsShip(from: Point, to: Point, ship: Point): boolean {
   return Math.hypot(closest.x - ship.x, closest.y - ship.y) <= 15;
 }
 
-class TrajectoryLab extends HTMLElement {
+export class TrajectoryLab extends HTMLElement {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private mode: HeadingMode = 'guided';
@@ -165,6 +166,7 @@ class TrajectoryLab extends HTMLElement {
   }
 
   private begin() {
+    unlock('game');
     if (this.phase === 'ready') this.firePulse();
   }
 
@@ -220,6 +222,7 @@ class TrajectoryLab extends HTMLElement {
 
   private onMode = (event: Event) => {
     if (!(event.target instanceof HTMLInputElement)) return;
+    if (event.target.matches('[data-debug]')) { this.draw(); return; }
     if (event.target.value !== 'fixed' && event.target.value !== 'guided') return;
     this.mode = event.target.value;
     this.reset();
@@ -320,6 +323,7 @@ class TrajectoryLab extends HTMLElement {
       pulse.remaining -= seconds;
       if (hit) {
         this.phase = 'reached';
+        document.dispatchEvent(new Event('round-ended'));
         return true;
       }
     }
@@ -377,6 +381,19 @@ class TrajectoryLab extends HTMLElement {
     if (this.phase === 'reached') return;
 
     ctx.save();
+    if(this.querySelector('[data-debug]:checked')){
+      ctx.strokeStyle='#ffcf83';
+      ctx.setLineDash([4,4]);
+      ctx.beginPath();
+      ctx.arc(this.ship.x,this.ship.y,15,0,2*Math.PI);
+      ctx.stroke();
+      const point=this.pulses[0]?.position ?? launchPoint;
+      ctx.beginPath();ctx.moveTo(point.x,point.y);ctx.lineTo(this.ship.x,this.ship.y);ctx.stroke();
+      ctx.fillStyle='#ffcf83';
+      ctx.font='14px monospace';
+      ctx.fillText(`Δx ${Math.round(this.ship.x-point.x)}   Δy ${Math.round(this.ship.y-point.y)}`,16,22);
+      ctx.setLineDash([]);
+    }
     ctx.translate(this.ship.x, this.ship.y);
     ctx.fillStyle = '#9cd2c1';
     ctx.strokeStyle = '#e1f0df';
