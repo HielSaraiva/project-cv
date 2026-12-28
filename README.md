@@ -52,3 +52,12 @@ Edite `src/content/career.ts`. Os exemplos comentados abaixo de `entries` estão
 - **Currículos.** Os PDFs são documentos independentes. Substitua os dois arquivos em `public/cv` quando necessário. A alteração dos dados não reescreve os PDFs.
 
 Confira as duas versões em `/pt/` e `/en/` com `npm run dev`. Valide com `npm run check`, `npm test` e `npm run build`. A versão publicada só muda após uma nova implantação.
+
+## Estudos de caso e terminal
+
+Os três estudos usam a rota `/[lang]/projetos/[slug]/`. Para revisar um deles, edite o arquivo correspondente em `src/content/projects/`. Os campos bilíngues seguem a ordem português e inglês. Cada decisão reúne os dois títulos, os dois textos e o caminho do arquivo no repositório.
+
+- Mantenha `revision` no commit analisado. Ao trocar a revisão, confira os caminhos e números de linha em `paths`, na ordem dos nós de `Architecture.astro`. No ChronoAir, confira também o caminho da ação manual em `views.py`.
+- A imagem de abertura vem de `public/media`. Os pontos do protótipo usam coordenadas percentuais sobre a foto em `BoardExplorer.astro`.
+- As bancadas são simulações locais. Elas não publicam mensagens, acionam equipamentos nem reservam doações reais. O laboratório do jogo usa uma aproximação didática da mira e da colisão.
+- Para testar o terminal, abra com Ctrl ou ⌘ + K e digite `help`. Experimente `cd chronoair`, `cd resource` e `cd jogo`. O histórico existe apenas em memória na página atual. `Ctrl + L` limpa a tela.

@@ -15,7 +15,6 @@ export function waveformPoints(samples: readonly number[]): string {
 function commandName(command: ChronoCommand, lang: Language): string {
   if (lang === 'pt') return command.label;
   const device = command.device.startsWith('Sala') ? command.device.replace('Sala', 'Room') : 'Lab';
-  if (command.action === 'temperature') return `Set ${device} to ${command.temperature} °C`;
   return `Turn ${device} ${command.action}`;
 }
 

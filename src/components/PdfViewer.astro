@@ -1,0 +1,159 @@
+---
+interface Props {
+  lang: 'pt'|'en';
+  src: string;
+  pages: string[];
+  title: string;
+  caption: string;
+  info: string;
+  ratio?: number;
+}
+const {lang,src,pages,title,caption,info,ratio=4/5}=Astro.props;
+const pt=lang==='pt';
+const expand=pt?'Ampliar página':'Expand page';
+const close=pt?'Fechar':'Close';
+---
+<pdf-reader style={`--page-ratio:${ratio}`} data-pages={JSON.stringify(pages)}>
+  <div class="intro">
+    <small>PDF · {pages.length} {pt?'páginas':'pages'} · {info}</small>
+    <strong>{title}</strong>
+    <p>{caption}</p>
+    <div class="links">
+      <a href={src} download>
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        {pt?'Baixar PDF':'Download PDF'}
+      </a>
+      <a href={src} type="application/pdf" target="_blank" rel="noopener">{pt?'Abrir em nova aba':'Open in new tab'} ↗</a>
+    </div>
+  </div>
+  <div class="slot">
+    <div class="reader" role="group" aria-label={title}>
+      <button class="sheet" aria-label={expand}>
+        <img loading="lazy" src={pages[0]} alt={title} />
+      </button>
+      <div class="controls">
+        <button data-zoom aria-pressed="false" aria-label={pt?'Zoom de 2 vezes':'2× zoom'}>2×</button>
+        <button data-back disabled aria-label={pt?'Página anterior':'Previous page'}><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+        <output aria-live="polite">1 / {pages.length}</output>
+        <button data-next disabled={pages.length===1} aria-label={pt?'Próxima página':'Next page'}><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button data-expand aria-label={expand} title={expand}><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+        <button data-close aria-label={close} title={close}><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <dialog aria-label={title}></dialog>
+</pdf-reader>
+<script>
+  class PdfReader extends HTMLElement {
+    connectedCallback(){
+      const pages:string[]=JSON.parse(this.dataset.pages!);
+      const dialog=this.querySelector('dialog')!;
+      const slot=this.querySelector<HTMLElement>('.slot')!;
+      const reader=this.querySelector<HTMLElement>('.reader')!;
+      const sheet=this.querySelector<HTMLButtonElement>('.sheet')!;
+      const img=this.querySelector('img')!;
+      const count=this.querySelector('output')!;
+      const back=this.querySelector<HTMLButtonElement>('[data-back]')!;
+      const next=this.querySelector<HTMLButtonElement>('[data-next]')!;
+      const expand=this.querySelector<HTMLButtonElement>('[data-expand]')!;
+      const close=this.querySelector<HTMLButtonElement>('[data-close]')!;
+      const zoom=this.querySelector<HTMLButtonElement>('[data-zoom]')!;
+      function magnify(active:boolean){
+        zoom.setAttribute('aria-pressed',String(active));
+        sheet.classList.toggle('zoomed',active);
+        sheet.scrollTo(0,0);
+      }
+      zoom.onclick=()=>magnify(!sheet.classList.contains('zoomed'));
+      let index=0;
+      function turn(step:number){
+        if(!pages[index+step])return;
+        const focused=document.activeElement;
+        index+=step;
+        sheet.scrollTo(0,0);
+        img.src=pages[index];
+        count.value=(index+1)+' / '+pages.length;
+        back.disabled=index===0;
+        next.disabled=index===pages.length-1;
+        if(focused===back && back.disabled)next.focus({preventScroll:true});
+        if(focused===next && next.disabled)back.focus({preventScroll:true});
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          img.animate([{opacity:.6,transform:`translateX(${step*8}px)`},{opacity:1,transform:'none'}],{duration:180});
+      }
+      back.onclick=()=>turn(-1);
+      next.onclick=()=>turn(1);
+      reader.onkeydown=e=>{
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();
+          e.stopPropagation();
+          turn(e.key==='ArrowLeft'?-1:1);
+        }
+      };
+      let start:Touch|undefined;
+      sheet.ontouchstart=e=>{start=!sheet.classList.contains('zoomed') && e.touches.length===1?e.touches[0]:undefined};
+      sheet.ontouchend=e=>{
+        if(!start)return;
+        const dx=e.changedTouches[0].clientX-start.clientX;
+        const dy=e.changedTouches[0].clientY-start.clientY;
+        start=undefined;
+        if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.5){
+          e.preventDefault();
+          turn(dx<0?1:-1);
+        }
+      };
+      sheet.ontouchcancel=()=>{start=undefined};
+      let trigger=expand;
+      function open(button:HTMLButtonElement){
+        trigger=button;
+        slot.style.height=slot.offsetHeight+'px';
+        dialog.append(reader);
+        sheet.setAttribute('aria-label',close.getAttribute('aria-label')!);
+        dialog.showModal();
+        close.focus();
+      }
+      expand.onclick=()=>open(expand);
+      sheet.onclick=()=>dialog.open?dialog.close():open(sheet);
+      close.onclick=()=>dialog.close();
+      dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+      dialog.onclose=()=>{
+        magnify(false);
+        slot.append(reader);
+        slot.style.height='';
+        sheet.setAttribute('aria-label',expand.getAttribute('aria-label')!);
+        trigger.focus({preventScroll:true});
+      };
+    }
+  }
+  customElements.define('pdf-reader',PdfReader);
+</script>
+<style>
+pdf-reader {display:grid;grid-template-columns:1fr minmax(0,26rem);align-items:center;gap:clamp(1rem,5vw,5rem);margin-top:2rem;padding:2rem 0;border-block:1px solid var(--metal);color:var(--paper)}
+small {color:var(--signal)}
+strong {display:block;font:650 clamp(1.4rem,3vw,2rem)/1.12 var(--display);margin:.6rem 0}
+p {color:var(--mist);max-width:43ch;line-height:1.6}
+.links,.controls,a,button {display:flex;align-items:center}
+.links {gap:0 1.3rem;flex-wrap:wrap}
+a,button {color:var(--signal);min-height:44px;gap:.45rem;justify-content:center}
+a {font-size:.92rem;text-underline-offset:.3em}
+svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+button {background:none;border:none;cursor:pointer;padding:0;min-width:44px}
+button:disabled {opacity:.36;cursor:default}
+.reader {background:var(--panel);border:1px solid var(--metal);border-radius:.65rem;overflow:hidden}
+.sheet {width:100%;cursor:zoom-in;touch-action:pan-y pinch-zoom;overflow:hidden;aspect-ratio:var(--page-ratio)}
+.sheet:focus-visible {outline:3px solid #087859;outline-offset:-4px}
+img {width:100%;height:100%;object-fit:contain}
+.controls {justify-content:center;padding:.25rem;position:relative}
+.controls button:enabled:hover {background:var(--deep);border-radius:.4rem}
+output {min-width:4rem;text-align:center;font-variant-numeric:tabular-nums}
+[data-expand],[data-close] {position:absolute;right:.25rem}
+.sheet.zoomed {display:block;overflow:auto;touch-action:auto}
+.sheet.zoomed img {display:block;width:200%;max-width:none;height:auto}
+[data-zoom] {position:absolute;left:.25rem;font-weight:bold}
+[data-zoom][aria-pressed=true] {background:var(--deep);border-radius:.4rem;text-decoration:underline}
+.slot [data-zoom],.slot [data-close],dialog [data-expand] {display:none}
+dialog {position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(4,12,16,.94);color:var(--paper)}
+dialog[open] {display:grid;place-items:center}
+dialog .reader {width:min(100%,calc((100dvh - 60px - env(safe-area-inset-bottom)) * var(--page-ratio)));min-width:min(100%,16rem)}
+dialog .sheet {max-height:calc(100dvh - 60px - env(safe-area-inset-bottom));cursor:zoom-out}
+:global(html:has(pdf-reader dialog[open])) {overflow:hidden}
+@media(max-width:760px){pdf-reader{grid-template-columns:minmax(0,1fr)}.slot{width:min(100%,26rem);margin:auto}}
+</style>

@@ -1,7 +1,6 @@
 import { profiles, identity, type Locale } from './career.ts';
 export type {Locale};
 export type ChapterId = 'origens' | 'jogo' | 'chronoair' | 'experiencia' | 'resource' | 'portfolio';
-
 type Chapter = {
   id: ChapterId;
   title: string;
@@ -10,19 +9,16 @@ type Chapter = {
   paragraphs: readonly string[];
   href?: string;
 };
-
 type Story = {
   intro: { title: string; position: string; summary: string };
   chapters: readonly Chapter[];
 };
-
 const repositories = {
   jogo: 'https://github.com/HielSaraiva/project-supernintendo-style-game',
   chronoair: 'https://github.com/HielSaraiva/project-chronoair',
   resource: 'https://github.com/HielSaraiva/project-re-source',
   portfolio: 'https://github.com/HielSaraiva/project-cv',
 } as const;
-
 export const stories: Record<Locale, Story> = {
   pt: {
     intro: profiles.pt.intro,
@@ -45,8 +41,8 @@ export const stories: Record<Locale, Story> = {
         kicker: 'Primeiro projeto em equipe · Java e libGDX',
         summary: 'O projeto final de Programação Orientada a Objetos (POO) virou meu primeiro jogo em equipe.',
         paragraphs: [
-          'Eu queria que o disparo de um inimigo acompanhasse a nave. Pensei em Pitágoras para entender a distância entre eles. Na implementação, usei as diferenças de posição nos eixos X e Y a cada atualização para ajustar a trajetória do tiro.',
-          'A geometria acabou mudando o jeito de jogar. Enquanto desenvolvia o jogo com Roberta Alanis e João Marcelo Pimenta, fui trabalhando também em outras partes da experiência. Além da mecânica de perseguição, trabalhei na animação da nave, no segundo jogador, nas colisões e na geração de inimigos.',
+          'Eu queria que o disparo de um inimigo acompanhasse a nave. Foi quando lembrei de Pitágoras. Uma ideia que eu conhecia do papel começou a mudar o jeito de jogar.',
+          'Desenvolvi o jogo com Roberta Alanis e João Marcelo Pimenta. Além do tiro perseguidor, trabalhei na animação da nave, no segundo jogador, nas colisões e na geração de inimigos.',
         ],
         href: repositories.jogo,
       },
@@ -54,11 +50,10 @@ export const stories: Record<Locale, Story> = {
         id: 'chronoair',
         title: 'ChronoAir',
         kicker: 'Trabalho de conclusão de curso · Backend e IoT',
-        summary: 'Do navegador ao infravermelho. Um sistema para agendar e acionar aparelhos de ar-condicionado em espaços compartilhados.',
+        summary: 'Com o ChronoAir, dá para controlar o ar-condicionado pelo navegador e programar o horário de cada sala.',
         paragraphs: [
           'Desenvolvemos o ChronoAir em equipe: Ryan Leite, Roberta Alanis e eu, com orientação do professor Anaxágoras Maia Girão. Cuidei do hardware, do firmware ESP32, da aplicação Django e das integrações. No protótipo, o ESP32 capturava os sinais do controle remoto para poder reproduzi-los mais tarde.',
-          'Quando vários comandos estavam agendados para o mesmo horário, o backend ficava sobrecarregado e parte deles se perdia. Além disso, no CPython, o GIL limita a execução paralela de código Python em threads de um mesmo processo. Para separar o agendamento da execução, colocamos os comandos em uma fila RabbitMQ. Assim, os workers do Celery podiam processar tarefas em paralelo, em processos distintos, e publicar cada comando no tópico MQTT correspondente no HiveMQ.',
-          'Enquanto resolvíamos o gargalo no software, apareceu outro problema na bancada. Às vezes o receptor registrava interferência junto com o sinal que queríamos gravar. Usamos um capacitor como parte do filtro e voltamos a testar a captura. O problema só ficou claro quando vimos o comportamento do circuito.',
+          'Na bancada, o receptor às vezes gravava ruído junto com o sinal do controle. Foi ali que entendi por que o protótipo falhava e adicionei o capacitor azul que aparece na foto.',
           'O TCC recebeu nota 10/10. O trabalho no ChronoAir também abriu caminho para minha primeira experiência profissional, no laboratório do meu orientador.',
         ],
         href: repositories.chronoair,
@@ -70,8 +65,7 @@ export const stories: Record<Locale, Story> = {
         summary: 'Uma plataforma que conecta doadores às necessidades de instituições sociais e acompanha cada oferta até o recebimento.',
         paragraphs: [
           'Desenvolvemos o ReSource na disciplina de Projeto de Sistemas de Informação do IFCE: João Marcelo Cavalcante Pimenta, Caylane Paiva e eu. A plataforma faz o matching entre ofertas de doação e necessidades de instituições.',
-          'Para que duas propostas não comprometessem as mesmas unidades ao mesmo tempo, trabalhei na reserva transacional de estoque. As unidades ficam reservadas enquanto a proposta avança e voltam a ficar disponíveis quando ela vence. A partir dessas mudanças de estado, uma outbox transacional e o RabbitMQ permitem preparar as notificações de forma assíncrona.',
-          'Também levei esse fluxo para a interface. Minha atuação incluiu a prototipação no Figma e a construção do frontend com apoio de MCP, além do backend em Java, Spring Boot e PostgreSQL. Implementei login com Google via OAuth 2.0 e notificações por SMTP. Também cuidei dos testes e de toda a infraestrutura: domínio e DNS, VPS na OCI, Nginx, Docker, firewall e CI/CD com GitHub Actions e GHCR para publicar versões por tag. Configurei HTTPS e autenticação do domínio de e-mail com SPF, DKIM e DMARC.',
+          'Uma pergunta guiou meu trabalho no backend. Como garantir que duas instituições não contem com a mesma doação? Também desenhei telas no Figma e acompanhei o projeto até a publicação.',
         ],
         href: repositories.resource,
       },
@@ -99,7 +93,7 @@ export const stories: Record<Locale, Story> = {
         id: 'origens',
         title: 'Before the first commit',
         kicker: 'From High School to IFCE Fortaleza',
-        summary: 'The curiosity came first, somewhere between installing software, playing games and taking my PC apart.',
+        summary: 'Long before college, I was already curious about how things worked. I installed software, played games and took my PC apart.',
         paragraphs: [
           'I attended high school at Colégio 7 de Setembro in Fortaleza. I liked installing software, playing games and taking my PC apart to understand how it worked. I also hosted local game servers to play with friends. The Brazilian Robotics Olympiad introduced me to programming.',
           'That curiosity also drew me to academic competitions. In 2018, I earned a national bronze medal in the theoretical category of OBR, silver in Canguru, bronze in OBA and an honorable mention in OBMEP. After high school, I spent three years in ITA/IME preparatory classes at C7S and another year at Farias Brito, working through problems that required persistence and reasoning.',
@@ -111,10 +105,10 @@ export const stories: Record<Locale, Story> = {
         id: 'jogo',
         title: 'The bullet that learned to follow',
         kicker: 'First team project · Java and libGDX',
-        summary: 'The final project for Object-Oriented Programming became my first game built with a team.',
+        summary: 'I built my first game with a team for our final project in Object-Oriented Programming.',
         paragraphs: [
-          'I wanted an enemy’s shot to follow the player’s ship. Thinking about the Pythagorean theorem helped me reason about the distance between them. In the game, I used the horizontal and vertical position differences on each update to adjust the shot’s path.',
-          'That bit of geometry changed how the game played. As I built the game with Roberta Alanis and João Marcelo Pimenta, I worked on other parts of the experience too. Alongside the homing projectile, I worked on the ship animation, a second player, collisions and enemy spawning.',
+          'I wanted an enemy’s shot to follow the ship. That’s when I remembered Pythagoras. An idea I knew from the classroom began to change how the game played.',
+          'I built the game with Roberta Alanis and João Marcelo Pimenta. Alongside the tracking shot, I worked on ship animation, a second player, collisions and enemy spawning.',
         ],
         href: repositories.jogo,
       },
@@ -122,11 +116,10 @@ export const stories: Record<Locale, Story> = {
         id: 'chronoair',
         title: 'ChronoAir',
         kicker: 'Capstone project · Backend and IoT',
-        summary: 'From the browser to infrared. A system for scheduling and controlling air conditioners in shared spaces.',
+        summary: 'ChronoAir lets you control air conditioners from a browser and set a schedule for each room.',
         paragraphs: [
           'Ryan Leite, Roberta Alanis and I developed ChronoAir as a team, supervised by Professor Anaxágoras Maia Girão. I handled the hardware, ESP32 firmware, Django application and integrations. The prototype captured infrared signals from a physical remote so the ESP32 could replay them later.',
-          'When several commands were scheduled for the same time, the backend became a bottleneck and some commands were lost. In CPython, the GIL also limits parallel execution of Python code across threads in the same process. To separate scheduling from execution, we put the commands on a RabbitMQ queue. Celery workers could then process tasks in parallel across separate processes and publish each command to its MQTT topic on HiveMQ.',
-          'While we were addressing the software bottleneck, we ran into a different problem at the bench. The receiver sometimes picked up interference along with the signal we wanted to record. We added a capacitor as part of the filter and tested capture again. Seeing the circuit in action was what made the problem clear.',
+          'At the bench, the receiver sometimes recorded noise along with the remote signal. That was where I worked out why the prototype failed and added the blue capacitor in the photo.',
           'The capstone received a grade of 10/10. Working on ChronoAir also led to my first professional experience in my supervisor’s lab.',
         ],
         href: repositories.chronoair,
@@ -138,8 +131,7 @@ export const stories: Record<Locale, Story> = {
         summary: 'A platform that connects donors to the needs of social organizations and tracks each offer through delivery.',
         paragraphs: [
           'João Marcelo Cavalcante Pimenta, Caylane Paiva and I developed ReSource for the Information Systems Project course at IFCE. The platform matches donation offers with the needs of social organizations.',
-          'To keep simultaneous offers from reserving the same units, I worked on transactional inventory reservations. Units stay reserved as the offer progresses and become available again if it expires. A transactional outbox and RabbitMQ let the app prepare notifications asynchronously when the offer changes state.',
-          'I also brought that workflow into the interface. My work included Figma prototyping and building the frontend with MCP support, alongside the Java, Spring Boot and PostgreSQL backend. I implemented Google sign-in via OAuth 2.0 and SMTP notifications. I also handled testing and the full infrastructure: the domain and DNS, an OCI VPS, Nginx, Docker, firewalls and GitHub Actions and GHCR for tag-based releases. I configured HTTPS and authenticated the email domain with SPF, DKIM and DMARC.',
+          'One question guided my backend work. How could we keep two organizations from relying on the same donation? I also designed screens in Figma and took the project through deployment.',
         ],
         href: repositories.resource,
       },

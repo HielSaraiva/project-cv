@@ -1,4 +1,5 @@
 ---
+import AwardNotice from '../components/AwardNotice.astro';
 import { profiles, identity, fullName } from '../content/career';
 import '../styles/site.css';
 import { stories } from '../content/story';
@@ -11,23 +12,29 @@ interface Props {
 
 const { lang, title, description } = Astro.props;
 const origin = 'https://hiel.dev';
-const canonical = `${origin}/${lang}/`;
-const person = { '@type':'Person', '@id':origin+'/#hiel', name:fullName, url:canonical, jobTitle:profiles[lang].role || undefined,
+const canonical = origin + Astro.url.pathname;
+const alternate = (code:string) => canonical.replace('/'+lang+'/', '/'+code+'/');
+const person = { '@type':'Person', '@id':origin+'/#hiel', name:fullName, url:origin+'/'+lang+'/', jobTitle:profiles[lang].role || undefined,
   worksFor:profiles[lang].company ? {'@type':'Organization',name:profiles[lang].company} : undefined,
   knowsAbout:profiles[lang].skills,
   sameAs:[identity.github,identity.linkedin] };
-const graph = { '@context':'https://schema.org','@graph':[person,...stories[lang].chapters.filter(c=>c.href).map(c=>({
-  '@type':'SoftwareSourceCode', name:c.title, url:canonical+'#'+c.id, codeRepository:c.href, description:c.summary, author:{'@id':person['@id']}
+const graph = { '@context':'https://schema.org','@graph':[person,...stories[lang].chapters.filter(c=>c.href && (!Astro.params.slug || Astro.params.slug===c.id)).map(c=>({
+  '@type':'SoftwareSourceCode', name:c.title, url:c.id==='portfolio' ? origin+'/'+lang+'/#portfolio' : origin+'/'+lang+'/projetos/'+c.id+'/', codeRepository:c.href, description:c.summary, author:{'@id':person['@id']}
 }))]};
-const socialImage = `${origin}/social-${lang}.jpg`;
+const socialImage = `${origin}/social-${Astro.params.slug ? Astro.params.slug+"-" : ""}${lang}.jpg`;
 ---
 
 <!doctype html>
 <html lang={lang === 'pt' ? 'pt-BR' : 'en'}>
   <head>
     <meta charset="utf-8" />
+    <style is:inline>@view-transition { navigation:auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10191d" />
+    {!Astro.params.slug && <>
+      <link rel="preload" fetchpriority="high" as="image" href="/art/chronoair-prototypes-mobile-v2.webp" media="(max-width: 700px)" />
+      <link rel="preload" fetchpriority="high" as="image" href="/art/chronoair-prototypes-v2.webp" media="(min-width: 701px)" />
+    </>}
     <meta name="description" content={description} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replaceAll('<','\\u003c')} />
     <meta property="og:image:width" content="1200" />
@@ -40,10 +47,14 @@ const socialImage = `${origin}/social-${lang}.jpg`;
     <meta property="og:image" content={socialImage} />
     <meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta property="og:site_name" content="Hiel Saraiva" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="pt-BR" href={`${origin}/pt/`} />
-    <link rel="alternate" hreflang="en" href={`${origin}/en/`} />
-    <link rel="alternate" hreflang="x-default" href={`${origin}/pt/`} />
+    <link rel="alternate" hreflang="pt-BR" href={alternate('pt')} />
+    <link rel="alternate" hreflang="en" href={alternate('en')} />
+    <link rel="alternate" hreflang="x-default" href={alternate('pt')} />
     <link rel="icon" href="/favicon-h-v2.ico" sizes="16x16 32x32" />
     <link rel="icon" href="/favicon-h-v2.svg" type="image/svg+xml" sizes="any" />
     <script is:inline>
@@ -59,5 +70,6 @@ const socialImage = `${origin}/social-${lang}.jpg`;
   </head>
   <body>
     <slot />
+    <AwardNotice />
   </body>
 </html>

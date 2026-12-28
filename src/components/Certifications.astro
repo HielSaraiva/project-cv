@@ -6,7 +6,13 @@ const items = profiles[lang].certifications;
 ---
 {items.length > 0 && (
   <div class:list={['certifications', { compact }]}>
-    <h3>{pt ? 'Certificações' : 'Certifications'}</h3>
+    <h3>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="12" cy="9" r="7"/>
+        <path d="m9 9 2 2 4-4M7 14l-2 8 7-3 7 3-2-8"/>
+      </svg>
+      {pt ? 'Certificações' : 'Certifications'}
+    </h3>
     <ul>
       {items.map(({ entry, name, organization, issued, expires }) => (
         <li>
@@ -29,15 +35,16 @@ const items = profiles[lang].certifications;
 )}
 <style>
   .certifications { margin-top:2.25rem; color:var(--paper); overflow-wrap:anywhere; }
-  h3 { font:600 1.5rem var(--display); margin-bottom:.65rem; }
+  h3 svg { width:20px; height:20px; color:var(--signal); flex:none; }
+  h3 { display:flex; gap:.65rem; align-items:center; font:600 1.5rem var(--display); margin-bottom:.65rem; }
   .compact { margin-top:1.8rem; }
   .compact h3 { font:inherit; font-size:1.2rem; font-weight:700; margin-top:1.8rem; }
   ul { list-style:none; margin:0; padding:0; }
   li { display:flex; gap:1rem; padding:1rem 0; border-top:1px solid var(--metal); line-height:1.5; }
-  img,svg { width:3.5rem; height:3.5rem; object-fit:contain; color:var(--gold); flex:none; }
+  img,li svg { width:3.5rem; height:3.5rem; object-fit:contain; color:var(--gold); flex:none; }
   img { width:clamp(5rem,8vw,7.5rem); height:auto; aspect-ratio:1; align-self:flex-start; }
   .compact img { width:4.5rem; }
-  .compact svg { width:2rem; height:2rem; }
+  .compact li svg { width:2rem; height:2rem; }
   @media(max-width:480px) {
     li { gap:.75rem; }
     img,.compact img { width:3.75rem; }

@@ -1,0 +1,187 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import ThemeToggle from '../../../components/ThemeToggle.astro';
+import BoardExplorer from '../../../components/BoardExplorer.astro';
+import Architecture from '../../../components/Architecture.astro';
+import ChronoDemo from '../../../components/ChronoDemo.astro';
+import ResourceDemo from '../../../components/ResourceDemo.astro';
+import GameDemo from '../../../components/GameDemo.astro';
+import ChapterMedia from '../../../components/ChapterMedia.astro';
+import {order, projects} from '../../../content/projects';
+import {stories} from '../../../content/story';
+
+export function getStaticPaths(){
+  return (['pt','en'] as const).flatMap(lang=>order.map(slug=>({params:{lang,slug}})));
+}
+const {lang,slug}=Astro.params;
+const encodedURL=encodeURIComponent("https://hiel.dev"+Astro.url.pathname);
+const pt=lang==='pt';
+const t=pt?0:1;
+const data=projects[slug];
+const topic={
+  jogo:pt?'Java e libGDX':'Java and libGDX',
+  chronoair:pt?'Backend e IoT':'Backend and IoT',
+  resource:pt?'Backend e infraestrutura':'Backend and infrastructure'
+}[slug];
+const next=order[(order.indexOf(slug)+1)%order.length];
+const chapter=stories[lang].chapters.find(c=>c.id===slug)!;
+const tabs=[['fluxo',pt?'Arquitetura':'Architecture'],['bancada',pt?'Simulação':'Lab'],['decisoes',pt?'Decisões':'Decisions'],['resultado',pt?'Resultado':'Outcome']];
+---
+<SiteLayout lang={lang} title={data.name+(pt?" · Estudo de caso":" · Case study")+" · Hiel Saraiva"} description={data.intro[t]}>
+  <header id="top">
+    <nav class="site-shell">
+      <a href={`/${lang}/#${slug}`} data-return>← {pt?'Portfólio':'Portfolio'}</a>
+      <a href={`/${pt?'en':'pt'}/projetos/${slug}/`} hreflang={pt?'en':'pt'}>{pt?'EN':'PT'}</a>
+      <ThemeToggle lang={lang}/>
+    </nav>
+  </header>
+  <main class="site-shell">
+    <div class="opening">
+      <div>
+        <p class="tag">{pt?'Estudo de caso':'Case study'} / {topic}</p>
+        <h1>{data.name}</h1>
+        <h2>{data.lead[t]}</h2>
+        <p>{data.intro[t]}</p>
+        <a class="case-link" href="#bancada">{pt?'Experimentar':'Try the demo'} ↓</a>
+        <a href={chapter.href} target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      {slug==='chronoair'? <BoardExplorer lang={lang}/> :
+        <a class="still" href="#resultado"><img fetchpriority="high" class="case-photo" style={`--shared:case-${slug}`} src={`/media/${data.image}.webp`} alt="" width="1280" height="720"/><span>▶ {pt?'Ver gravação':'Watch recording'}</span></a>}
+    </div>
+    <aside class="role">
+      <h2>{pt?'Minha contribuição':'My contribution'}</h2>
+      <p>{data.role[t]}</p>
+    </aside>
+    <nav class="tabs" aria-label={pt?'Neste estudo':'In this study'}>
+      <a class="up" href="#top" aria-label={pt?'Início do estudo':'Top of study'}>↑ {data.name}</a>
+      <span class="reading" aria-hidden="true"></span><div>{tabs.map(([key,label])=><a href={'#'+key}>{label}</a>)}</div></nav>
+    <div id="fluxo"><Architecture id={slug} lang={lang} detailed /></div>
+    <div id="bancada">
+      {slug==='chronoair' && <ChronoDemo lang={lang}/>}
+      {slug==='resource' && <ResourceDemo lang={lang}/>}
+      {slug==='jogo' && <GameDemo lang={lang}/>}
+    </div>
+    <section id="decisoes">
+      <h2>{pt?'Decisões de engenharia':'Engineering decisions'}</h2>
+      {data.decisions.map((row,i)=><details open={i===0}>
+        <summary>{row[t]}</summary>
+        <p>{row[t+2]}</p>
+        <a href={`${chapter.href}/blob/${data.revision}/${row[4]}`} target="_blank" rel="noopener">{row[4].split('/').pop()?.split('#')[0]} ↗</a>
+      </details>)}
+    </section>
+    <section id="resultado">
+      <h2>{pt?'Resultado':'Outcome'}</h2>
+      <p>{data.result[t]}</p>
+      <ChapterMedia chapterId={slug} lang={lang}/>
+    </section>
+    <a class="next-study" href={`/${lang}/projetos/${next}/`}>
+      <img loading="lazy" width="480" height="270" src={`/media/${projects[next].image}.webp`} alt=""/>
+      <span><small>{pt?'Próximo projeto':'Next project'}</small>
+        <strong>{projects[next].name} →</strong>{projects[next].lead[t]}</span>
+    </a>
+    <footer><a href={`/${lang}/#${slug}`} data-return>← {pt?'Voltar ao capítulo':'Back to chapter'}</a>
+      <div class="sharing">
+      <span>{pt?'Compartilhar':'Share'}</span>
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedURL}`} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <a href={`https://wa.me/?text=${encodedURL}`} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
+      </div>
+      <button hidden data-share>{pt?'Compartilhar estudo':'Share case study'} ↗</button>
+    </footer>
+  </main>
+</SiteLayout>
+<script>
+  const share=document.querySelector<HTMLButtonElement>('[data-share]')!;
+  if(typeof navigator.share==='function'){
+    const fallback=document.querySelector<HTMLElement>('.sharing')!;
+    fallback.hidden=true;
+    share.hidden=false;
+    share.onclick=async()=>{
+      try {await navigator.share({title:document.title,url:location.origin+location.pathname})}
+      catch(error){if(!(error instanceof DOMException && error.name==='AbortError')){share.hidden=true;fallback.hidden=false}}
+    };
+  }
+  const items=[...document.querySelectorAll<HTMLAnchorElement>('.tabs div a')];
+  const targets=items.map(item=>document.getElementById(item.hash.slice(1))!);
+  const bar=document.querySelector<HTMLElement>('.reading')!;
+  function highlight(){
+    const range=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    bar.style.transform='scaleX('+Math.max(0,Math.min(1,scrollY/range))+')';
+    const current=targets.findLastIndex(node=>node.getBoundingClientRect().top<Math.max(140,innerHeight*.3));
+    items.forEach((link,i)=>{
+      if(i===Math.max(0,current)) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll',highlight,{passive:true});
+  addEventListener('resize',highlight);
+  new ResizeObserver(highlight).observe(document.body);
+  highlight();
+  const from=document.referrer && new URL(document.referrer);
+  if(from && from.origin===location.origin && from.pathname===document.querySelector<HTMLAnchorElement>('[data-return]')?.pathname){
+    // Replace intra-page jumps so Back still returns to the portfolio scroll position.
+    document.querySelectorAll<HTMLAnchorElement>('main a[href^="#"]').forEach(link=>link.onclick=e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      history.replaceState(history.state,'',link.hash);
+      const target=document.getElementById(link.hash.slice(1))!;
+      target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView();
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-return]').forEach(a=>a.onclick=e=>{
+      if(history.length>1&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.back()}
+    })
+  }
+</script>
+<style>
+  .reading {position:absolute;bottom:-1px;left:0;width:100%;height:2px;transform-origin:left;background:var(--gold)}
+  .next-study {display:grid;grid-template-columns:32% 1fr;align-items:center;gap:5%;margin-top:3rem;padding-top:2rem;border-top:1px solid var(--metal);color:var(--mist);font-weight:400}
+  .next-study img {width:100%;height:auto;border-radius:.6rem}
+  .next-study small {color:var(--gold)}
+  .next-study strong {display:block;color:var(--paper);font:650 clamp(1.6rem,3vw,2.5rem) var(--display);margin:.4rem 0}
+  .next-study:hover {text-decoration:none}
+  .next-study:hover strong {color:var(--signal)}
+  .sharing:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;color:var(--mist)}
+  .sharing a {display:flex;align-items:center;min-height:44px}
+  [data-share] {min-height:44px;background:none;border:none;color:var(--signal);cursor:pointer;font-weight:650}
+  @media(max-width:600px){.next-study{grid-template-columns:1fr;gap:1rem}}
+  main {max-width:1120px}
+  header {background:var(--deep);border-bottom:1px solid var(--metal)}
+  nav,footer {display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+  header nav {min-height:4rem}
+  header a:first-child {margin-right:auto}
+  a {color:var(--signal);font-weight:650;text-decoration:none}
+  a:hover {text-decoration:underline;text-underline-offset:.3em}
+  .case-link {color:var(--cave)}
+  .opening {display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:5%;padding-block:clamp(2rem,6vw,5rem)}
+  .opening>* {min-width:0}
+  .tag {color:var(--gold);font-size:.9rem;margin:0;text-wrap:balance}
+  h1 {font:600 clamp(2rem,5vw,4.2rem)/1.1 Cinzel,serif;letter-spacing:-.045em;margin:.8rem 0 1.5rem}
+  h2 {font:650 clamp(1.5rem,2.4vw,2rem)/1.18 var(--display);text-wrap:balance}
+  p {color:var(--mist);max-width:70ch;margin-top:1rem;line-height:1.7}
+  .still {position:relative}
+  .still img {display:block;width:100%;height:auto;border-radius:.65rem}
+  .still span {position:absolute;bottom:.75rem;left:.75rem;background:var(--deep);padding:.6rem 1rem;border-radius:.3rem}
+  .role {display:flex;align-items:baseline;gap:1.2rem 3rem;flex-wrap:wrap;padding:1.5rem 0 2rem;border-top:1px solid var(--metal)}
+  .role h2 {font-size:1.3rem;color:var(--gold)}
+  .role p {flex:1 1 30rem;margin:0}
+  .tabs {
+    position:sticky;top:0;z-index:5;justify-content:space-between;gap:0;
+    padding:.65rem 0;background:var(--cave);border-bottom:1px solid var(--metal);
+    box-shadow:0 10px 12px -12px #0004;
+  }
+  .tabs div {display:flex;align-items:center;gap:.25rem}
+  .tabs a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 1rem;font-size:.94rem;color:var(--mist);border-radius:.45rem}
+  .tabs .up {padding-left:0;color:var(--paper);font:650 1.1rem var(--display)}
+  .tabs a[aria-current] {background:var(--active-surface);color:var(--signal);box-shadow:inset 0 -2px currentColor}
+  .tabs a:hover {color:var(--signal);text-decoration:none}
+  @media(max-width:760px){
+    .tabs .up {display:none}
+    .tabs div {width:100%;justify-content:space-between;gap:0}
+    .tabs a {padding:0 .28rem;font-size:clamp(.72rem,3.35vw,.95rem)}
+  }
+  section {margin-top:4rem}
+  details {border-bottom:1px solid var(--metal);padding-block:1rem}
+  summary {cursor:pointer;color:var(--paper);font-weight:650;font-size:1.1rem}
+  details a {display:inline-block;padding:.75rem 0}
+  footer {justify-content:space-between;border-top:1px solid var(--metal);padding-block:3rem;margin-top:3rem}
+  @media(max-width:850px){.opening{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}.opening .still{display:block}.tabs{font-size:clamp(.74rem,3vw,.95rem)}}
+</style>

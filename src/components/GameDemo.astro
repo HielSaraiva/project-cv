@@ -58,6 +58,7 @@ const controls = ['left', 'up', 'down', 'right'] as const;
       {labels.description}
     </canvas>
   </div>
+  <label class="trajectory-note"><input type="checkbox" data-debug /> {pt?'Depuração · vetor e área de colisão':'Debug · vector and hit area'}</label>
   <p class="trajectory-note">{labels.note}</p>
   <div class="trajectory-controls">
     <div class="trajectory-action-group">

@@ -1,0 +1,23 @@
+---
+import {projects, type Project} from '../content/projects';
+interface Props {id:Project; lang:'pt'|'en'}
+const {id,lang}=Astro.props;
+const project=projects[id];
+const tools={
+  jogo:'Java · libGDX',
+  chronoair:'ESP32 · Django · MQTT · Celery',
+  resource:'Spring Boot · PostgreSQL · RabbitMQ'
+};
+---
+<figure class="project-teaser">
+  <a href={`/${lang}/projetos/${id}/`} aria-label={`${lang==='pt'?'Explorar':'Explore'} · ${project.name}`}>
+    <img src={`/media/${project.image}.webp`} width="1080" height={id==='chronoair'?752:608} alt="" loading="lazy" style={`--shared:case-${id}`} class="case-photo"/>
+  </a>
+  <figcaption>{tools[id]}</figcaption>
+</figure>
+<style>
+  figure {margin:0;align-self:center}
+  a {display:block;border-radius:.65rem}
+  img {display:block;width:100%;height:auto;border:1px solid var(--metal);border-radius:inherit}
+  figcaption {color:var(--mist);font-size:.9rem;margin-top:.7rem}
+</style>

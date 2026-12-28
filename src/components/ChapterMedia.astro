@@ -1,4 +1,5 @@
 ---
+import PdfViewer from './PdfViewer.astro';
 import { media } from '../content/media';
 import type { ChapterId, Locale } from '../content/story';
 
@@ -38,7 +39,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
 ---
 
 {(photos.length > 0 || videos.length > 0) && (
-  <section class="chapter-archive">
+  <section class:list={['chapter-archive',{origins:chapterId==='origens'}]}>
     <h3>{labels.title}</h3>
     {videos.length > 0 && (
       <div class:list={['archive-filmstrip', videos.length > 1 && 'archive-paired']}>
@@ -51,7 +52,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
                 width={asset.width}
                 height={asset.height}
                 poster={asset.poster}
-                preload="none"
+                loading="lazy" preload="none"
                 aria-labelledby={captionId}
                 controls
                 playsinline
@@ -83,7 +84,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
       <div class:list={['archive-photographs', photos.length > 1 && 'archive-paired']}>
         {photos.map((asset) => (
           <figure class="archive-photograph" style={displayRatio(asset)}>
-            <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} loading="lazy" decoding="async" />
+            <img src={asset.src} width={asset.width} height={asset.height} alt={asset.alt?.[lang] ?? ''} fetchpriority="low" loading="lazy" decoding="async" />
             <figcaption>{asset.caption[lang]}</figcaption>
             <a
               class="archive-photo-action"
@@ -96,6 +97,11 @@ function displayRatio({ width, height }: ChapterPhoto): string {
         ))}
       </div>
     )}
+    {chapterId==='resource' && <PdfViewer lang={lang} src="/docs/ReSource-reservas-e-outbox.pdf"
+      pages={Array.from({length:5},(_,i)=>`/docs/resource/${i+1}.webp`)}
+      title={pt?'Reservas e outbox transacional':'Reservations and the transactional outbox'}
+      info={pt?'1,7 MB':'Portuguese · 1.7 MB'}
+      caption={pt?'Acompanhe uma proposta de dez livros e veja como o ReSource evita reservas duplicadas, registra o aceite e envia a confirmação por e-mail.':'Follow a ten-book offer to see how ReSource prevents double booking, records acceptance and sends an email confirmation.'} />}
     <dialog class="archive-lightbox" aria-labelledby={`lightbox-${chapterId}`}>
       <div class="gallery-tools">
         <button data-prev aria-label={lang==='pt'?'Anterior':'Previous'}>←</button>
@@ -109,7 +115,7 @@ function displayRatio({ width, height }: ChapterPhoto): string {
 )}
 <script>
   for(const archive of document.querySelectorAll('.chapter-archive')){
-    const dialog=archive.querySelector('dialog')!;
+    const dialog=archive.querySelector<HTMLDialogElement>('.archive-lightbox')!;
     const stage=dialog.querySelector<HTMLElement>('.display')!;
     const items=[...archive.querySelectorAll<HTMLElement>('.archive-film,.archive-photograph')];
     let index=0;
@@ -274,7 +280,15 @@ function displayRatio({ width, height }: ChapterPhoto): string {
     object-fit: contain;
   }
 
+  @media (min-width: 960px) {
+    .origins {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.25fr);column-gap:clamp(1rem,3vw,2rem);align-items:start}
+    .origins h3 {grid-column:1/-1}
+    .origins .archive-photographs {margin-top:0}
+    .origins .archive-film {width:100%}
+  }
   @media (min-width: 760px) {
+    .chapter-archive:not(.origins) .archive-filmstrip:not(.archive-paired) {justify-items:center}
+    .origins .archive-filmstrip {justify-items:center}
     .archive-paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
