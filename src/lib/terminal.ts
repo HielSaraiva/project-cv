@@ -1,7 +1,7 @@
 export const commands = [
   'help','whoami','neofetch','skills','experience','education','certifications',
   'projects','ls','cd chronoair','cd resource','cd jogo','resume','github',
-  'linkedin','contact','theme','lang pt','lang en','flux','flux wave','flux nap','flux coffee','achievements','coffee','history','clear','exit','sudo deploy',
+  'linkedin','email','contact','theme','lang pt','lang en','flux','flux wave','flux nap','flux coffee','achievements','coffee','history','clear','exit','sudo deploy',
 ];
 
 export function complete(value:string) {

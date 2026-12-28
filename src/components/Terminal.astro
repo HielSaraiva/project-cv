@@ -80,7 +80,7 @@ const records={
     [pt?'Perfil':'Profile','whoami  neofetch  resume  skills'],
     [pt?'Trajetória':'Journey','experience  education  certifications'],
     [pt?'Projetos':'Projects','ls  projects  cd chronoair  cd resource  cd jogo'],
-    [pt?'Contato':'Contact','contact  linkedin  github'],
+    [pt?'Contato':'Contact','contact  email  linkedin  github'],
     ['Terminal','theme  lang pt  lang en  history  clear  exit'],
     ['Extras','flux  flux wave  achievements'],
     [pt?'Atalhos':'Shortcuts',pt?'Tab completa · ↑ ↓ histórico · Ctrl+L limpa':'Tab completes · ↑ ↓ history · Ctrl+L clears'],
@@ -233,6 +233,15 @@ const records={
       case 'github':case 'linkedin':document.querySelector<HTMLAnchorElement>('footer a[href*="'+cmd+'"]')?.click();break;
       case 'resume':document.querySelector<HTMLAnchorElement>('footer a[download]')?.click();break;
       case 'theme':document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();break;
+      case 'email': {
+        const address=document.querySelector<HTMLAnchorElement>('footer a[href^="mailto:"]')!;
+        const link=document.createElement('a');
+        link.href=address.href;
+        link.textContent=address.textContent?.trim() ?? address.href;
+        output.append(link);
+        showStart(first);
+        break;
+      }
       case 'contact':terminal.close();location.hash='contato';break;
       case 'clear':output.replaceChildren();break;
       case 'exit':terminal.close();break;

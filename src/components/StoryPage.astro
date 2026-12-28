@@ -205,6 +205,10 @@ function shortName(chapter: (typeof chapters)[number]): string {
           <h2>{labels.connect}</h2>
           <p>{labels.contactText}</p>
           <nav aria-label={labels.contact}>
+          <a class="source-link" href={`mailto:${identity.email}`}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+            {identity.email}
+          </a>
           <ResumeLink lang={lang} />
           <a class="source-link" target="_blank" rel="noopener noreferrer" href={identity.linkedin}>LinkedIn <span class="mini-arrow" aria-hidden="true"></span></a>
           <a class="source-link" target="_blank" rel="noopener noreferrer" href={identity.github}>GitHub <span class="mini-arrow" aria-hidden="true"></span></a>
