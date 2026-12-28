@@ -1,0 +1,57 @@
+---
+import TerminalFlux from './TerminalFlux.astro';
+---
+<div class="award" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <div class="mini"><TerminalFlux decorative /></div>
+  <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#ffca88" d="M4 1h8v1h3v5h-2v1h-2v2H9v2h3v2H4v-2h3v-2H5V8H3V7H1V2h3z"/>
+    <path fill="#081417" d="M2 3h2v3H2zM12 3h2v3h-2z"/>
+    <path fill="#fff7d9" d="M5 2h2v4H5z"/>
+  </svg>
+  <div><small></small><strong></strong></div>
+</div>
+<script>
+  import {awards,collection,visitProject} from '../lib/achievements';
+  const notice=document.querySelector<HTMLElement>('.award')!;
+  const pt=document.documentElement.lang.startsWith('pt');
+  let timer=0;
+  document.addEventListener('award-earned',event=>{
+    const id=(event as CustomEvent<keyof typeof awards>).detail;
+    const title=awards[id][pt?0:1];
+    const done=collection(pt).every(item=>item.unlocked);
+    if(done)document.dispatchEvent(new Event('flux-complete'));
+    const log=document.querySelector('#console[open] [role=log]');
+    const text=done?(pt?'Todas as conquistas!':'All achievements!'):(pt?'Conquista desbloqueada':'Achievement unlocked');
+    if(log){
+      const line=document.createElement('div');
+      line.textContent='★ '+text+' · '+title;
+      log.append(line);
+      log.scrollTop=log.scrollHeight;
+      return;
+    }
+    show(done?'complete':id,text,title);
+  });
+  function show(effect:string,text:string,title:string){
+    notice.dataset.effect=effect;
+    notice.hidden=false;
+    const control=document.querySelector('[name="part"]:checked ~ small, [data-game-action="play"], [data-event="toggle-filter"]') ?? document.activeElement;
+    const box=control?.getBoundingClientRect();
+    notice.toggleAttribute('data-above',!!box && box.top<innerHeight && box.bottom>innerHeight-notice.offsetHeight-32 && box.top>innerHeight/2);
+    notice.querySelector('small')!.textContent=text;
+    notice.querySelector('strong')!.textContent=title;
+    clearTimeout(timer);
+    timer=window.setTimeout(()=>notice.hidden=true,3000);
+  }
+  document.addEventListener('round-ended',()=>show('stars','Flux',pt?'Simulação concluída':'Simulation complete'));
+  if(visitProject(location.pathname))show('tour','Flux',pt?'Você explorou todos os projetos!':'You explored every project!');
+  addEventListener('pagehide',()=>notice.hidden=true);
+</script>
+<style>
+  .award:not([hidden]) {display:flex;align-items:center;gap:1rem;position:fixed;z-index:80;bottom:calc(1rem + env(safe-area-inset-bottom));right:1rem;max-width:calc(100vw - 2rem);padding:.85rem 1.25rem;border-radius:.6rem;border:1px solid var(--signal);background:var(--deep);color:var(--paper);pointer-events:none;box-shadow:0 .6rem 2rem #0003}
+  .award[data-above]:not([hidden]) {bottom:auto;top:calc(5rem + env(safe-area-inset-top))}
+  .mini {width:64px;flex:none}
+  .award>svg {display:none}
+  .award:is([data-effect="complete"],[data-effect="tour"])>svg {display:block;flex:none}
+  small {display:block;color:var(--signal)}
+  @media(prefers-reduced-motion:no-preference){.award{animation:reward .24s ease-out}@keyframes reward{from{translate:0 10px;opacity:0}}}
+</style>

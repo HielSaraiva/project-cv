@@ -1,12 +1,6 @@
 import { writeFile, rename, stat } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 const file = new URL("../src/content/github.json", import.meta.url);
-const names = [
-  "project-chronoair",
-  "project-re-source",
-  "project-supernintendo-style-game",
-  "project-cv",
-];
 const old = await stat(file).catch(() => null);
 if (
   process.argv.includes("--stale") &&
@@ -32,11 +26,13 @@ async function github(path) {
   );
 }
 try {
-  const list = await github("users/HielSaraiva/repos?per_page=100&type=owner");
+  const list = await github("users/HielSaraiva/repos?per_page=100&type=owner&sort=pushed&direction=desc");
+  const recent = list.filter(repo => !repo.private && repo.pushed_at)
+    .sort((a,b) => b.pushed_at.localeCompare(a.pushed_at)).slice(0,5);
+  if (!recent.length) throw Error("No public repositories returned");
   const projects = await Promise.all(
-    names.map(async (name) => {
-      const repo = list.find((r) => r.name === name && !r.private);
-      if (!repo) throw Error("Missing public project: " + name);
+    recent.map(async (repo) => {
+      const {name}=repo;
       const bytes = await github("repos/HielSaraiva/" + name + "/languages");
       const languages = Object.keys(bytes)
         .sort((a, b) => bytes[b] - bytes[a])
@@ -44,7 +40,6 @@ try {
       return { name, languages, pushed: repo.pushed_at, url: repo.html_url };
     }),
   );
-  projects.sort((a, b) => b.pushed.localeCompare(a.pushed));
   await writeFile(
     new URL(file.href + ".tmp"),
     JSON.stringify(projects, null, 2) + "\n",

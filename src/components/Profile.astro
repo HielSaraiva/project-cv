@@ -26,9 +26,9 @@ const {intro}=stories[lang];
         <p>{profiles[lang].skills.join(', ')}.</p>
         <a href="#stack">{pt?'Ver todas as tecnologias':'Explore all technologies'} ↗</a>
         <h3>{pt?'Projetos' :'Projects'}</h3>
-        <a href="#chronoair">ChronoAir · IoT / ESP32 ↗</a>
-        <a href="#resource">ReSource · Spring Boot ↗</a>
-        <a href="#jogo">{pt?'O jogo':'The game'} · libGDX ↗</a>
+        <a href={`/${lang}/projetos/chronoair/`}>ChronoAir · IoT / ESP32 ↗</a>
+        <a href={`/${lang}/projetos/resource/`}>ReSource · Spring Boot ↗</a>
+        <a href={`/${lang}/projetos/jogo/`}>{pt?'O jogo':'The game'} · libGDX ↗</a>
         <h3>{pt?'Contato':'Contact'}</h3>
         <a target="_blank" rel="noopener noreferrer" href={identity.linkedin}>LinkedIn ↗</a>
         <a target="_blank" rel="noopener noreferrer" href={identity.github}>GitHub ↗</a>

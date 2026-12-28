@@ -119,6 +119,7 @@ const stations = [
 </chrono-experiment>
 
 <script>
+  import {unlock} from '../lib/achievements';
   import { createChronoState, dispatchChrono, type ChronoEvent } from '../lib/chrono';
   import { describeChrono, waveformPoints } from './chrono-presentation';
 
@@ -142,6 +143,7 @@ const stations = [
       const type = validEvents.find((candidate) => candidate === button?.dataset.event);
       if (!button || button.disabled || !type) return;
       this.state = dispatchChrono(this.state, { type } as ChronoEvent);
+      if(type==='toggle-filter'&&this.state.irDiagnostic.filterEnabled)unlock('filter');
       this.render();
       if (button.disabled && (event.detail === 0 || document.activeElement === button)) {
         const nextControl = type === 'enqueue-batch' ? 'advance' : 'enqueue-batch';

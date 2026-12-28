@@ -1,16 +1,41 @@
 ---
+import TerminalFlux from './TerminalFlux.astro';
 import { profiles, fullName } from '../content/career';
 import {type Locale} from '../content/story';
 const {lang}=Astro.props as {lang:Locale};
 const pt=lang==='pt';
+const profile=profiles[lang];
+const records={
+  experience:profile.work.map(m=>[m.organization,m.title,m.date+(m.active?(pt?' · Atual':' · Present'):'')]),
+  education:profile.education.map(m=>[m.organization,m.title,m.date+(m.active?(pt?' · Em andamento':' · In progress'):'')]),
+  certifications:profile.certifications.map(m=>[m.name,m.organization,m.issued,m.expires].filter(Boolean)),
+};
 ---
 <button id="console-key" hidden aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Terminal · Ctrl / ⌘ K" aria-label="Terminal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h6"/></svg></button>
 <dialog id="console" aria-label="Terminal" data-role={[fullName,profiles[lang].headline,...profiles[lang].degrees].filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}>
+  <TerminalFlux lang={lang}/>
   <header><span><i></i>hiel@portfolio <b>~/</b></span><button aria-label={pt?'Fechar':'Close'}>×</button></header>
   <div role="log"></div>
+  {Object.entries(records).map(([command,rows])=><template id={'console-'+command}>
+    <section>
+      {rows.length===0 && <p>{pt?'Nenhum registro cadastrado.':'No entries yet.'}</p>}
+      <dl>{rows.map(([title,...lines])=><div><dt>{title}</dt><dd>{lines.join(' · ')}</dd></div>)}</dl>
+    </section>
+  </template>)}
+  <template id="console-flux">
+    <section class="companion">
+
+      <div>
+        <strong>{pt?'Oi, sou o Flux!':'Hi, I’m Flux!'}</strong>
+        <p data-hint></p>
+        <button type="button" data-wave>{pt?'Acenar para o Flux':'Wave to Flux'}</button>
+        <button type="button" data-awards>{pt?'Conquistas':'Achievements'}</button>
+      </div>
+    </section>
+  </template>
   <template id="console-skills">
     <section>
-      <a href="#stack">{pt ? 'Ver tecnologias e projetos' : 'View technologies and projects'} →</a>
+      <a href="#stack">{pt ? 'Ver tecnologias e projetos' : 'Technologies and projects'}&nbsp;→</a>
       <dl>
         {profiles[lang].groups.map(([area, tools], index) => (
           <div>
@@ -27,12 +52,60 @@ const pt=lang==='pt';
   <form><label for="command">$</label><input id="command" placeholder={pt?"Digite um comando":"Enter a command"} aria-label={pt?'Comando':'Command'} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="80" autofocus /><button aria-label={pt?'Executar':'Run'}>↵</button></form>
 </dialog>
 <script>
+  import {unlock,collection} from '../lib/achievements';
+  import {complete,CommandHistory} from '../lib/terminal';
   const terminal=document.querySelector<HTMLDialogElement>('#console')!;
   const trigger=document.querySelector<HTMLButtonElement>('#console-key')!;
   const input=terminal.querySelector('input')!;
   const output=terminal.querySelector<HTMLElement>('[role=log]')!;
   const pt=document.documentElement.lang.startsWith('pt');
-  const commands='help  whoami  projects  skills  github  linkedin  resume  theme  contact  clear  exit';
+  const log=new CommandHistory();
+  const perch=terminal.querySelector<HTMLButtonElement>('[data-perch]')!;
+  let reaction=0;
+  function animateFlux(state:'coffee'|'love'|'nap'|'confused'|'complete'){
+    clearTimeout(reaction);
+    perch.dataset.state=state;
+    reaction=window.setTimeout(()=>delete perch.dataset.state,state==='nap'?6000:2700);
+  }
+  document.addEventListener('flux-complete',()=>animateFlux('complete'));
+  perch.onclick=()=>{
+    const draft=input.value;
+    input.value='flux';
+    input.form?.requestSubmit();
+    input.value=draft;
+  };
+  terminal.addEventListener('close',()=>{clearTimeout(reaction);delete perch.dataset.state});
+
+  const help=[
+    [pt?'Perfil':'Profile','whoami  neofetch  resume  skills'],
+    [pt?'Trajetória':'Journey','experience  education  certifications'],
+    [pt?'Projetos':'Projects','ls  projects  cd chronoair  cd resource  cd jogo'],
+    [pt?'Contato':'Contact','contact  linkedin  github'],
+    ['Terminal','theme  lang pt  lang en  history  clear  exit'],
+    ['Extras','flux  flux wave  achievements'],
+    [pt?'Atalhos':'Shortcuts',pt?'Tab completa · ↑ ↓ histórico · Ctrl+L limpa':'Tab completes · ↑ ↓ history · Ctrl+L clears'],
+  ];
+  input.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    if(e.ctrlKey&&e.key.toLowerCase()==='l'){
+      e.preventDefault();output.replaceChildren();return;
+    }
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault();
+      input.value=log.move(e.key==='ArrowUp'?-1:1,input.value);
+      input.setSelectionRange(input.value.length,input.value.length);
+    }
+    if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){
+      const options=complete(input.value);
+      if(!options.length||options.includes(input.value)||(options.length>1&&input.selectionStart===0&&input.selectionEnd===input.value.length))return;
+      e.preventDefault();
+      if(options.length===1)input.value=options[0];
+      else {write(options.join('  '));input.select()}
+    }
+  });
+  function showStart(prompt:Element) {
+    output.scrollTop+=prompt.getBoundingClientRect().top-output.getBoundingClientRect().top-12;
+  }
   function write(line:string){
     const row=document.createElement('div');
     row.textContent=line;
@@ -40,10 +113,16 @@ const pt=lang==='pt';
     output.append(row);
     output.scrollTop=output.scrollHeight;
   }
-  function openConsole(){terminal.showModal();input.focus()}
+  function openConsole(){terminal.showModal();input.focus();unlock('terminal')}
   trigger.hidden=false;
   trigger.onclick=openConsole;
-  terminal.querySelector('header button')!.addEventListener('click',()=>terminal.close());
+  if(location.hash==='#terminal'){
+    window.addEventListener('pageshow',()=>{
+      history.replaceState(history.state,'',location.pathname+location.search);
+      openConsole();
+    },{once:true});
+  }
+  terminal.querySelector(':scope > header button')!.addEventListener('click',()=>terminal.close());
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
       e.preventDefault(); openConsole();
@@ -66,24 +145,89 @@ const pt=lang==='pt';
     input.value=''; input.focus();
     if(!cmd)return;
     if(output.childElementCount>100)output.replaceChildren();
+    log.add(cmd);
     write('$ '+cmd);
+    const first=output.lastElementChild!;
     switch(cmd){
-      case 'help': write(commands);break;
+      case 'help': {
+        const guide=document.createElement('section');
+        guide.className='guide';
+        for(const [group,items] of help){
+          const title=document.createElement('strong');
+          title.textContent=group;
+          guide.append(title,document.createTextNode(items));
+        }
+        output.append(guide);
+        showStart(first);break;
+      }
+      case 'history':write(log.list());break;
+      case 'neofetch':
+        write(['█  █   '+terminal.dataset.role,'████   '+document.documentElement.lang,'█  █   Astro · TypeScript · CSS'].join('\n'));
+        break;
+      case 'flux nap':
+        animateFlux('nap');
+        write(pt?'Flux entrou em modo de espera. Zzz…':'Flux is in standby mode. Zzz…');
+        unlock('nap');break;
+      case 'flux coffee':
+      case 'coffee': {
+        animateFlux('coffee');
+        unlock('coffee');
+        const mug=document.createElement('pre');
+        mug.className='coffee';
+        const steam=document.createElement('span');
+        steam.textContent='  ( (\n  ) )';
+        mug.textContent='\n ┌───┐╮\n │   │╯\n └───┘';
+        mug.prepend(steam);output.append(mug);output.scrollTop=output.scrollHeight;break;
+      }
+      case 'flux': {
+        const fragment=terminal.querySelector<HTMLTemplateElement>('#console-flux')!.content.cloneNode(true) as DocumentFragment;
+        animateFlux('love');
+        const next=collection(pt).find(a=>!a.unlocked);
+        fragment.querySelector('[data-hint]')!.textContent=next?next.description:(pt?'Você descobriu todos os segredos!':'You found every secret!');
+        fragment.querySelector('button[data-wave]')!.addEventListener('click',()=>{input.value='flux wave';input.form?.requestSubmit()});
+        fragment.querySelector('button[data-awards]')!.addEventListener('click',()=>{input.value='achievements';input.form?.requestSubmit()});
+        output.append(fragment);showStart(first);break;
+      }
+      case 'achievements': {
+        const list=collection(pt);
+        const panel=document.createElement('section');
+        panel.className='collection';
+        const title=document.createElement('strong');
+        title.textContent=(pt?'Conquistas':'Achievements')+' · '+list.filter(a=>a.unlocked).length+' / '+list.length;
+        panel.append(title);
+        for(const award of list){
+          const row=document.createElement('div');
+          row.textContent=award.unlocked?'★ '+award.title:'◇ '+(pt?'Secreta':'Secret');
+          const detail=document.createElement('small');
+          detail.textContent=award.description;
+          row.append(detail);
+          panel.append(row);
+        }
+        output.append(panel);showStart(first);break;
+      }
+      case 'flux wave':
+        terminal.close();
+        document.querySelector<HTMLButtonElement>('[data-flux-control]')?.dispatchEvent(new Event('flux-call'));break;
+      case 'lang pt':case 'lang en':
+        location.assign('/'+cmd.slice(5)+'/'+location.hash);break;
+      case 'cd chronoair':case 'cd resource':case 'cd jogo':
+        location.assign('/'+(pt?'pt':'en')+'/projetos/'+cmd.slice(3)+'/');break;
       case 'whoami': write(terminal.dataset.role!);break;
-      case 'projects':
-        for(const source of document.querySelectorAll<HTMLAnchorElement>('.project-link')){
+      case 'ls':case 'projects':
+        for(const source of document.querySelectorAll<HTMLAnchorElement>('.case-link')){
           const link=document.createElement('a');
-          link.textContent=source.querySelector('strong')!.textContent+' ↗';
+          link.textContent='cd '+source.pathname.split('/').at(-2)+' →';
           link.href=source.href;link.onclick=()=>terminal.close();output.append(link);
         }
         output.scrollTop=output.scrollHeight;break;
-      case 'skills': {
-        const template=terminal.querySelector<HTMLTemplateElement>('#console-skills')!;
-        const prompt=output.lastElementChild!;
+      case 'experience':case 'education':case 'certifications':case 'skills': {
+        const template=terminal.querySelector<HTMLTemplateElement>('#console-'+cmd)!;
+
         const skills=template.content.cloneNode(true) as DocumentFragment;
-        skills.querySelector('a')!.onclick=()=>terminal.close();
+        const link=skills.querySelector('a');
+        if(link)link.onclick=()=>terminal.close();
         output.append(skills);
-        output.scrollTop += prompt.getBoundingClientRect().top - output.getBoundingClientRect().top - 12;
+        showStart(first);
         break;
       }
       case 'github':case 'linkedin':document.querySelector<HTMLAnchorElement>('footer a[href*="'+cmd+'"]')?.click();break;
@@ -92,21 +236,47 @@ const pt=lang==='pt';
       case 'contact':terminal.close();location.hash='contato';break;
       case 'clear':output.replaceChildren();break;
       case 'exit':terminal.close();break;
-      default:write(pt?'Comando desconhecido. Digite help.':'Unknown command. Type help.');
+      case 'sudo':case 'sudo deploy':
+        animateFlux('confused');
+        write(pt?'Flux: Calma lá! Você não tem acesso ao ambiente de produção.':'Flux: Hold on! You don’t have access to production.');
+        break;
+      default:animateFlux('confused');write(pt?'Comando desconhecido. Digite help.':'Unknown command. Type help.');
     }
   };
 </script>
 <style>
   button { background:none; color:inherit; border:0; min-width:44px; min-height:44px; }
-  dialog { width:min(40rem,94vw); padding:0; background:var(--cave); border:1px solid var(--metal); border-radius:14px; color:var(--paper); box-shadow:0 35px 100px #0007; font:14px/1.7 ui-monospace,monospace; color-scheme:inherit; }
+  dialog { overflow:visible;max-height:none;width:min(40rem,94vw); padding:0; background:var(--cave); border:1px solid var(--metal); border-radius:14px; color:var(--paper); box-shadow:0 35px 100px #0007; font:14px/1.7 ui-monospace,monospace; color-scheme:inherit; }
   header, form, nav { display:flex; align-items:center; padding:0 1.25rem; gap:.65rem; }
-  header { background:var(--panel); color:var(--signal); justify-content:space-between; min-height:54px; border-bottom:1px solid var(--metal); }
+  header { border-radius:13px 13px 0 0;background:var(--panel); color:var(--signal); justify-content:space-between; min-height:54px; border-bottom:1px solid var(--metal); }
   header button, form button {font-size:1.4rem}
   i {display:inline-block; background:var(--signal); width:8px; height:8px; border-radius:50%; box-shadow:0 0 10px color-mix(in srgb,var(--signal) 45%,transparent); margin-right:12px}
   b,label {color:var(--gold)}
-  [role=log] {height:clamp(8rem,32dvh,18rem); overflow:auto; padding:1.25rem; white-space:pre-wrap; color:var(--mist)}
+  [role=log] {height:clamp(8rem,46dvh,26rem); overflow:auto; padding:1.25rem; white-space:pre-wrap; color:var(--mist)}
   [role=log] :global(.prompt) {color:var(--gold); margin-top:.9rem}
   [role=log] :global(a) {display:block; color:var(--signal)}
+  [role=log] :global(.coffee) {color:var(--gold);line-height:1.1}
+  @media(prefers-reduced-motion:no-preference){
+    [role=log] :global(.coffee span) {display:inline-block;animation:steam 1s steps(3) 4}
+    @keyframes steam {50% {color:var(--signal);transform:translateY(-3px)}}
+  }
+  [role=log] :global(.guide) {display:grid;grid-template-columns:auto 1fr;gap:.75rem 1.25rem;white-space:pre-wrap;margin:.5rem 0}
+  [role=log] :global(.guide strong) {color:var(--signal)}
+  @media(max-width:540px){
+    [role=log] :global(.guide) {grid-template-columns:1fr;gap:.25rem}
+    [role=log] :global(.guide strong) {margin-top:.5rem}
+  }
+  .companion {display:flex;align-items:flex-start;gap:.75rem;margin:1rem 0}
+  [role=log] :global(.collection small) {display:block;font-size:.82rem;color:var(--mist);line-height:1.4}
+  [role=log] :global(.collection div) {color:var(--paper)}
+  [role=log] {max-height:calc(100dvh - 21rem);overscroll-behavior:contain}
+  @media(max-height:560px){
+    nav {display:none}
+    [role=log] {max-height:max(4rem,calc(100dvh - 13rem))}
+  }
+  .companion strong,.companion button,[role=log] :global(.collection strong) {color:var(--signal)}
+  .companion button {text-decoration:underline;text-underline-offset:4px;margin-right:.75rem;padding:0}
+  [role=log] :global(.collection div) {padding:.35rem 0;border-bottom:1px solid var(--metal)}
   section { white-space:normal; overflow-wrap:anywhere; }
   section a { font-size:.85rem; text-underline-offset:.2em; }
   dl,dd { margin:0; }
@@ -114,14 +284,14 @@ const pt=lang==='pt';
   dt { color:var(--paper); font-weight:700; line-height:1.4; }
   dt small { color:var(--signal); margin-right:.65rem; }
   dd { margin-top:.3rem; line-height:1.55; }
-  [role=log]:has(section:last-child) { height:clamp(8rem,48dvh,27rem); }
-  nav {flex-wrap:wrap; gap:.45rem; padding-bottom:1rem}
+
+  nav {flex-wrap:wrap; gap:.45rem; padding-block:.55rem 1rem}
   nav button {min-height:34px;padding:0 .65rem;border:1px solid var(--metal);border-radius:6px;color:var(--signal);font-size:.83rem}
   button:hover {background:var(--active-surface);color:var(--paper)}
-  form {border-top:1px solid var(--metal); min-height:3.6rem; color:var(--signal); background:var(--surface)}
+  form {border-radius:0 0 13px 13px;border-top:1px solid var(--metal); min-height:3.6rem; color:var(--signal); background:var(--surface)}
   form:focus-within {border-color:var(--signal)}
   input::placeholder { color:var(--mist); opacity:1; }
   input {font:inherit;font-size:16px;color:var(--paper); caret-color:var(--gold);outline:0;flex:1;min-width:0;border:0;background:none}
   @media(max-width:480px){header,form,nav,[role=log]{padding-inline:.9rem}nav{gap:.25rem}nav button{padding:0 .34rem;font-size:.76rem;min-width:0}}
-  @media(max-width:365px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{min-height:40px}}
+  @media(max-width:365px){nav{display:grid;grid-template-columns:repeat(6,1fr)}nav button{min-height:40px;grid-column:span 2}nav button:nth-last-child(-n+2){grid-column:span 3}}
 </style>

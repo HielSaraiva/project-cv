@@ -25,9 +25,10 @@ const pt = Astro.props.lang === 'pt';
 <aside id="capacitor-note" hidden role="status">
   <strong>{pt?'O segredo do sinal limpo':'The secret to a clean signal'}</strong>
   <p>{pt?'Adicionei este capacitor azul para reduzir a interferência no ChronoAir. Veja como o sinal muda com o filtro.':'I added this blue capacitor to reduce interference in ChronoAir. See how the signal changes with the filter.'}</p>
-  <a href="#ir">{pt?'Testar o filtro IR':'Try the IR filter'} →</a>
+  <a href={`/${pt?'pt':'en'}/projetos/chronoair/#ir`}>{pt?'Testar o filtro IR':'Try the IR filter'} →</a>
 </aside>
 <script>
+  import {unlock} from '../lib/achievements';
   const scene = document.querySelector<HTMLElement>('.cover');
   const board = scene?.querySelector<HTMLElement>('.circuit');
   board?.querySelectorAll('button[aria-pressed]').forEach(button => {
@@ -38,6 +39,7 @@ const pt = Astro.props.lang === 'pt';
   const capacitor=document.querySelector<HTMLButtonElement>('.capacitor')!;
   const note=document.querySelector<HTMLElement>('#capacitor-note')!;
   function reveal(show:boolean){
+    if(show)unlock('capacitor');
     note.hidden=!show;
     capacitor.setAttribute('aria-expanded',String(show));
     board?.classList.toggle('clean',show);

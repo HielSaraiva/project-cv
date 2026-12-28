@@ -5,7 +5,7 @@ const date=new Intl.DateTimeFormat(pt?'pt-BR':'en-US',{dateStyle:'medium',timeZo
 ---
 <section aria-labelledby="github-heading">
   <h3 id="github-heading">{pt?'Atividade no GitHub':'GitHub activity'}</h3>
-  <p>{pt?'Repositórios por último envio, com até três linguagens por volume de código.':'Public repositories by last push, with up to three languages by code size.'}</p>
+  <p>{pt?'Os cinco repositórios públicos com envios mais recentes e suas principais linguagens.':'The five most recently pushed public repositories and their top languages.'}</p>
   {repos.map(repo=><a href={repo.url} target="_blank" rel="noopener">
     <strong>{repo.name}</strong><span>{repo.languages.join(" · ")}</span><time datetime={repo.pushed}>{date.format(new Date(repo.pushed))} ↗</time>
   </a>)}

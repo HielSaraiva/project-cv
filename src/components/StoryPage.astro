@@ -2,14 +2,11 @@
 import { identity, fullName } from '../content/career';
 import { stories } from '../content/story';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import ChronoDemo from './ChronoDemo.astro';
-import GameDemo from './GameDemo.astro';
-import ResourceDemo from './ResourceDemo.astro';
 import ChapterMedia from './ChapterMedia.astro';
 import ResumeLink from './ResumeLink.astro';
 import Stack from './Stack.astro';
 import GithubActivity from './GithubActivity.astro';
-import Architecture from './Architecture.astro';
+import ProjectPreview from './ProjectPreview.astro';
 import Profile from './Profile.astro';
 import SolderBot from './SolderBot.astro';
 import Terminal from './Terminal.astro';
@@ -34,7 +31,6 @@ const labels = pt
       navigation: 'Navegação principal',
       home: 'Voltar ao início',
       start: 'Começar a história',
-      direct: 'Ir ao ChronoAir',
       skip: 'Ir ao conteúdo',
       contact: 'Contato',
       connect: 'Vamos conversar?',
@@ -52,7 +48,6 @@ const labels = pt
       navigation: 'Main navigation',
       home: 'Back to the start',
       start: 'Start the story',
-      direct: 'Skip to ChronoAir',
       skip: 'Skip to content',
       contact: 'Contact',
       connect: 'Let’s talk',
@@ -144,7 +139,6 @@ function shortName(chapter: (typeof chapters)[number]): string {
               {labels.start}
               <span class="mini-arrow mini-arrow-down" aria-hidden="true"></span>
             </a>
-            <a class="quiet-link" href="#chronoair">{labels.direct}</a>
           </div>
           <button class="profile-open" aria-haspopup="dialog" hidden>{pt?'Modo recrutador':'Recruiter view'} <span>↗</span></button>
         </div>
@@ -177,27 +171,28 @@ function shortName(chapter: (typeof chapters)[number]): string {
                 <h2 id={`title-${chapter.id}`}>{chapter.title}</h2>
                 {chapter.kicker && <p class="chapter-kicker">{chapter.kicker}</p>}
               </div>
-              <div class="chapter-reading">
+              <div class:list={['chapter-reading',{'project-reading': ['jogo','resource','chronoair'].includes(chapter.id)}]}>
+                {(chapter.id === 'jogo' || chapter.id === 'chronoair' || chapter.id === 'resource') ? (
+                  <ProjectPreview id={chapter.id} lang={lang}/>
+                ) : (
                 <div>
                   <p class="chapter-summary">{chapter.summary}</p>
                   {chapter.id === 'experiencia' && <><Career lang={lang} /><Certifications lang={lang} /></>}
-                </div>
+                </div>)}
                 <div class="chapter-prose">
+                  {['jogo','resource','chronoair'].includes(chapter.id) && <p class="chapter-summary">{chapter.summary}</p>}
                   {chapter.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
                   {chapter.id === 'experiencia' && <a class="source-link" target="_blank" rel="noopener noreferrer" href={identity.linkedin}>{labels.experience}<span class="mini-arrow" aria-hidden="true"></span></a>}
-                  {chapter.id === 'resource' && <div class="chapter-site-link">
-                    <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://resource.hiel.dev/">{labels.visitResource}<span class="mini-arrow" aria-hidden="true"></span></a>
-                  </div>}
+                  <div class="project-actions">
+                  {['chronoair','resource','jogo'].includes(chapter.id) && <a class="case-link" href={`/${lang}/projetos/${chapter.id}/`} aria-label={`${pt?'Explorar projeto':'Explore project'} · ${shortName(chapter)}`}>{pt?'Explorar projeto':'Explore project'} →</a>}
                   {chapter.href && <a class="source-link" target="_blank" rel="noopener noreferrer" href={chapter.href} aria-label={`${labels.source}: ${shortName(chapter)}`}>{labels.source}<span class="mini-arrow" aria-hidden="true"></span></a>}
+                  {chapter.id === 'resource' && <a class="source-link" target="_blank" rel="noopener noreferrer" href="https://resource.hiel.dev/">{labels.visitResource}<span class="mini-arrow" aria-hidden="true"></span></a>}
+                  </div>
                 </div>
               </div>
-              {(chapter.id === 'jogo' || chapter.id === 'chronoair' || chapter.id === 'resource') && <Architecture id={chapter.id} lang={lang} />}
-              {chapter.id === 'jogo' && <GameDemo lang={lang} />}
-              {chapter.id === 'chronoair' && <ChronoDemo lang={lang} />}
-              {chapter.id === 'resource' && <ResourceDemo lang={lang} />}
               {chapter.id === 'experiencia' && <Stack lang={lang} />}
               {chapter.id === 'portfolio' && <GithubActivity lang={lang} />}
-              <ChapterMedia chapterId={chapter.id} lang={lang} />
+              {chapter.id==='origens' && <ChapterMedia chapterId={chapter.id} lang={lang} />}
             </div>
           </div>
         </section>
@@ -228,6 +223,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
 </SiteLayout>
 
 <script>
+  import {visit} from '../lib/achievements';
   const year = document.querySelector('.copyright time');
   if (year) year.textContent = String(new Date().getFullYear());
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
@@ -265,7 +261,9 @@ function shortName(chapter: (typeof chapters)[number]): string {
       });
     }
     projects.addEventListener('focusout', (event) => {
-      if (!(event.relatedTarget instanceof Node) || !projects.contains(event.relatedTarget)) closeProjects();
+      // WebKit can blur the summary with no relatedTarget before a link tap.
+      // Outside taps are handled by pointerdown below.
+      if (event.relatedTarget instanceof Node && !projects.contains(event.relatedTarget)) closeProjects();
     });
     document.addEventListener('pointerdown', (event) => {
       if (event.target instanceof Node && !projects.contains(event.target)) closeProjects();
@@ -282,6 +280,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
   const sections = [chapterIndex, ...chapters, contact].filter((section) => section !== null);
   const label = document.querySelector<HTMLAnchorElement>('.reading-label')!;
 
+  const chapterIds=chapters.map(c=>c.id);
   let activeHash: string | null = null;
 
   function refreshActiveSection() {
@@ -301,6 +300,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
     if (hash === activeHash) return;
     activeHash = hash;
     const index=chapters.findIndex(c=>'#'+c.id===hash);
+    if(index>=0)visit(chapterIds[index],chapterIds);
     label.hidden=index<0;
     const title=links.find(a=>a.hash===hash&&a.closest('.chapter-index'))?.lastChild?.textContent?.trim();
     label.textContent=index<0?'':`${index+1} / ${chapters.length}  ·  ${title}`;
@@ -376,7 +376,7 @@ function shortName(chapter: (typeof chapters)[number]): string {
         }
       }
     });
-    document.querySelectorAll('.archive-film, .archive-photograph, .bench, .trajectory, .donation')
+    document.querySelectorAll('.archive-film, .archive-photograph, .project-teaser')
       .forEach(element => arrivals.observe(element));
   }
 

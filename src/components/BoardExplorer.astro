@@ -1,0 +1,50 @@
+---
+const pt=Astro.props.lang==='pt';
+const points=[
+  [43,54,'ESP32','O controlador lê a mensagem enviada para a sala e escolhe o sinal que deve reproduzir.','The controller reads the room’s message and selects the signal to replay.'],
+  [37,66,pt?'Capacitor azul':'Blue capacitor','Adicionei o capacitor para reduzir a interferência durante a captura. Na bancada, o filtro permite comparar duas formas de onda ilustrativas.','I added this capacitor to reduce interference during capture. The lab filter compares two illustrative waveforms.'],
+  [17,54,pt?'Emissores IR':'IR emitters','Os emissores reproduzem os pulsos do controle remoto. Os LEDs apontam em direções diferentes para ampliar a cobertura.','The emitters replay the remote’s pulses. The LEDs face different directions to cover a wider area.'],
+  [35,41,pt?'Botões':'Buttons','Com dois pares de botões, é possível gravar e testar separadamente os sinais de ligar e desligar.','Two pairs of buttons let you record and test the on and off signals separately.'],
+  [26,77,pt?'Receptor infravermelho':'Infrared receiver','É a pequena peça ao lado do capacitor azul. Quando aponto o controle para ela e pressiono um botão, o receptor detecta os pulsos de luz infravermelha. O ESP32 registra a sequência para reproduzi-la depois.','Look beside the blue capacitor. When I point the remote at this receiver and press a button, it detects the infrared pulses. The ESP32 records their timing for later playback.'],
+  [51,40,'LED RGB','O LED branco inclinado mostra o estado do protótipo. Ele permanece vermelho enquanto aguarda o sinal do controle. Quando a gravação termina, pisca em verde. Ao emitir o comando, pisca em azul.','The angled white LED shows the prototype’s state. It stays red while waiting for a signal, flashes green when recording is complete and flashes blue when transmitting.']
+] as const;
+---
+<figure>
+<div role="radiogroup" aria-label={pt?'Componentes da placa':'Board components'}>
+  <img class="case-photo" style="--shared:case-chronoair" fetchpriority="high" src="/media/chronoair-montagem.webp" width="1080" height="752" alt={pt?'Placa dentro da carcaça do ChronoAir':'Board in the ChronoAir enclosure'} />
+  <svg viewBox="0 0 1080 752" aria-hidden="true"><path d="M281 579L315 498" stroke="#081417" stroke-width="10"/><path d="M281 579L315 498" stroke="#ffda97" stroke-width="5"/><circle cx="315" cy="498" r="9" fill="#ffda97" stroke="#081417" stroke-width="3"/></svg>
+  {points.map(([x,y,label,br,en],i)=><label style={`--x:${x}%;--y:${y}%`}>
+    <input type="radio" name="part" value={i+1} checked={i===0} aria-label={`${i+1}. ${label}`} aria-describedby={'point-'+i}/>
+    <span>{i+1}</span>
+    <small id={'point-'+i}><b>{label}</b> {pt?br:en}</small>
+  </label>)}
+</div>
+</figure>
+<style>
+figure {margin:0}
+div {position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto}
+img,svg,label {grid-area:1/1}
+img,svg {width:100%;height:auto;display:block;border-radius:.6rem}
+svg {pointer-events:none}
+label {display:contents;cursor:pointer}
+input,span {grid-area:1/1/2/2;align-self:start;justify-self:start;position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:clamp(27px,4.5vw,40px);height:clamp(27px,4.5vw,40px);margin:0;cursor:pointer}
+input {opacity:0}
+span {pointer-events:none;display:grid;place-items:center;background:#081417;color:#fff;border:2px solid #fff;border-radius:50%;font-weight:bold}
+input:checked+span {background:#ffcf83;color:#081417}
+input:focus-visible+span {outline:3px solid #40fadd;outline-offset:3px}
+small {display:none;grid-area:2/1;margin-top:1rem;line-height:1.5;color:var(--mist);font-size:1rem}
+input:checked~small {display:block}
+b {display:block;color:var(--signal)}
+@media(prefers-reduced-motion:no-preference){
+  span {transition:color .18s,background-color .18s,box-shadow .18s}
+  input:checked+span {box-shadow:0 0 0 4px #ffcf8344}
+  input:checked~small {animation:explain .18s ease-out}
+  @keyframes explain {from{opacity:.4;translate:0 3px}}
+}
+</style>
+
+<script>
+  import {unlock} from '../lib/achievements';
+  document.querySelector('[name="part"][value="2"]')?.addEventListener('change',()=>unlock('capacitor'));
+  document.querySelector('[name="part"][value="5"]')?.addEventListener('change',()=>unlock('receiver'));
+</script>
