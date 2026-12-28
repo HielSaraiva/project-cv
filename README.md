@@ -1,63 +1,116 @@
-# Project CV
+<div align="center">
+  <img src="public/favicon-h-v2.svg" width="48" alt="Hiel Saraiva" />
+  <h1>Project CV</h1>
+  <p><strong>Hiel Saraiva’s interactive software engineering portfolio</strong></p>
+  <p>
+    <a href="https://hiel.dev/en/"><strong>Explore in English</strong></a> ·
+    <a href="https://hiel.dev/pt/"><strong>Explorar em português</strong></a>
+  </p>
+  <p>
+    <a href="#case-studies">Case studies</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#running-locally">Running locally</a> ·
+    <a href="#updating-the-portfolio">Updating the portfolio</a> ·
+    <a href="#deployment">Deployment</a>
+  </p>
+</div>
 
-Portfólio documental de Hiel Saraiva, graduado em Engenharia de Computação pelo IFCE e Analista de Sistemas Jr. A trajetória passa pelas olimpíadas, pelo primeiro jogo em equipe, pelo ChronoAir, pela experiência profissional e pelo ReSource. [Português](https://hiel.dev/pt/) · [English](https://hiel.dev/en/)
+[![Hiel Saraiva’s electronics workbench with an ESP32 controller, breadboard and oscilloscope](public/social-en.jpg)](https://hiel.dev/)
 
-A história avança pela rolagem, com arte original em pixel art, fotos e vídeos. O site tem temas claro e escuro e navegação bilíngue que mantém o capítulo. Os três laboratórios são simulações locais para experimentar trajetórias, mensageria e reservas de estoque.
+## Project overview
 
-## Desenvolvimento
+I built [hiel.dev](https://hiel.dev/) to show how my projects work and why I made specific engineering decisions. The main page follows my path from early hardware experiments to professional software development. Each case study pairs a browser simulation with the original project’s source code, recordings, and design decisions.
 
-Use Node.js 22.23.4 ou posterior.
+For a quick overview, open **Recruiter view** to see my experience, education, skills, and résumé. To explore from the keyboard, press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> and type `help`. Try `skills`, `cd chronoair`, or `flux`. The terminal recognizes a fixed set of commands and keeps its history in memory for the current page.
+
+## Case studies
+
+| Project | What to try | Original implementation |
+| --- | --- | --- |
+| [**ChronoAir**](https://hiel.dev/en/projetos/chronoair/) | Trace a scheduled command from Django to an ESP32. Switch to manual control, then toggle the infrared filter to compare the signals. | [Python, Django, Celery, RabbitMQ, MQTT, ESP32](https://github.com/HielSaraiva/project-chronoair) |
+| [**ReSource**](https://hiel.dev/en/projetos/resource/) | Follow a donation from proposal to receipt. Watch how a reservation changes the available inventory and inspect how the transactional outbox handles notifications. | [Java, Spring Boot, PostgreSQL, RabbitMQ](https://github.com/HielSaraiva/project-re-source) |
+| [**Java × libGDX**](https://hiel.dev/en/projetos/jogo/) | Change direction after a shot is fired. Compare a fixed trajectory with a guided projectile, then step through the collision frame by frame. | [Java, libGDX](https://github.com/HielSaraiva/project-supernintendo-style-game) |
+
+[![ChronoAir ESP32 prototype in its open enclosure](public/media/chronoair-montagem.webp)](https://hiel.dev/en/projetos/chronoair/)
+
+*The ChronoAir prototype. Open the [interactive board](https://hiel.dev/en/projetos/chronoair/) to identify the infrared receiver, RGB status LED, and capacitor I added to reduce interference.*
+
+The simulations run locally in the browser. They model selected behaviors without sending MQTT messages, controlling physical devices, or reserving real inventory. The game uses a simplified model of targeting and collision detection.
+
+## Architecture
+
+Astro generates static HTML for both languages. TypeScript adds interaction where visitors need it, including the circuit explorer, simulations, media galleries, and PDF viewer. Switching languages on the main page preserves the current chapter.
+
+| Layer | Technologies | Responsibility |
+| --- | --- | --- |
+| Content and routing | Astro, TypeScript | Generate bilingual pages, project routes, and a shared career timeline. |
+| Interactive graphics | Canvas 2D, SVG, CSS, GSAP | Render trajectories, signal traces, and pixel art with keyboard, touch, and reduced motion support. |
+| Media | WebP, HTML video, PDF | Display project recordings and load document previews one page at a time. |
+| Repository activity | GitHub REST API, Node.js | Capture the five most recently pushed public repositories and up to three languages per repository. |
+| Delivery | GitHub Actions, Docker, GHCR, Nginx, Oracle Cloud Infrastructure | Test, package, and deploy versioned static builds. |
+
+The [GitHub activity script](scripts/github.mjs) refreshes cached data at development startup and every 24 hours during development. The build checks the same cache before generating the site. Visitors see the snapshot from the last deployment and make no requests to the GitHub API.
+
+## Running locally
+
+Use **Node.js 22.23.4 or later** and npm. No application server, database, or connected hardware is required.
 
 ```sh
+git clone https://github.com/HielSaraiva/project-cv.git
+cd project-cv
 npm ci
 npm run dev
-npm run check
-npm test
-npm run build
 ```
 
-A prévia fica em `http://localhost:4321/pt/` e `/en/`. Astro gera o site estático em `dist/`. TypeScript modela as demonstrações. Canvas 2D, SVG, CSS e GSAP cuidam da apresentação e dos efeitos. Textos e mídias ficam em `src/content/`.
+Open [English](http://localhost:4321/en/) or [Portuguese](http://localhost:4321/pt/) on the default Astro port. If that port is busy, use the address printed in the terminal.
 
-## Publicação e operação
+### Verification and build
 
-O [GitFlow](docs/gitflow.md) usa tags anotadas na ponta da `main`. O [workflow de publicação](.github/workflows/deploy.yml) valida o site, empacota `dist/` numa imagem do Nginx, publica no GHCR e envia o digest à VPS OCI. O Docker Compose usa `IMAGE`, `VERSION` e `REVISION` em `/projects/project-cv/.env`. O helper preserva a versão anterior e verifica HTTPS após trocar o container. [Runbook de infraestrutura](infra/README.md)
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Run Astro and TypeScript diagnostics. |
+| `npm test` | Run the automated tests with the Node.js test runner. |
+| `npm run github` | Refresh the public repository snapshot immediately. |
+| `npm run build` | Generate the production site in `dist/`. |
+| `npm run preview` | Serve the most recent build locally. |
 
-O domínio raiz e o `www` usam o proxy Cloudflare em Full (strict) e Origin CA entre Cloudflare e Nginx. O `www` redireciona para `hiel.dev`, preservando caminho e consulta. O acesso pelo IP usa certificado Let’s Encrypt. Na VPS, `sudo diagnosis.sh` mostra os listeners locais, o estado do container, os certificados e os testes HTTPS internos e públicos.
+## Updating the portfolio
 
-## Descoberta
+### Career and résumé
 
-Cada versão de idioma tem URL canônica própria e links alternativos por idioma. O [sitemap](https://hiel.dev/sitemap.xml) lista as duas páginas e é anunciado no [robots.txt](https://hiel.dev/robots.txt).
+Edit [career.ts](src/content/career.ts) to update the main page and recruiter view together. Use `YYYY-MM` dates and provide translated text as `{ pt: '...', en: '...' }`. The file includes examples for new entries.
 
-## Projetos
+- **Changing jobs** — Set the previous role’s `end` month and add a `work` entry with `end: null`. The most recently started active role supplies the headline. Concurrent roles can remain open.
+- **Starting a degree** — Add an `education` entry with `end: null`. Set the end month when the program is complete. Omitting `end` entirely creates a single milestone.
+- **Adding a certification** — Add a `certification` entry with the issuer and issue month. Include a credential URL, expiration month, and official badge when available. The section stays hidden until the first entry is added.
+- **Updating skills and contact details** — Review `technologies`, `summary`, and `paragraphs` on each entry. Use `skillGroups` for project references and `identity` for contact links, availability, and résumé paths.
+- **Replacing résumés** — Update both PDFs in [public/cv](public/cv/). Changes to the timeline do not regenerate these files.
 
-- [Jogo em Java e libGDX](https://github.com/HielSaraiva/project-supernintendo-style-game)
-- [ChronoAir](https://github.com/HielSaraiva/project-chronoair)
-- [ReSource](https://github.com/HielSaraiva/project-re-source)
-- [LinkedIn](https://www.linkedin.com/in/hielsaraiva/)
+### Case studies and media
 
-## Prévia interativa
+The route `/[lang]/projetos/[slug]/` reads from [src/content/projects](src/content/projects/). Bilingual pairs store Portuguese first and English second. Each engineering decision includes both titles, both explanations, and a source path.
 
-Use Ctrl+K ou ⌘K para abrir o terminal. Os comandos têm uma lista fixa e não executam código. O modo recrutador resume o perfil. As arquiteturas permitem avançar por etapa ou acompanhar uma reprodução local. O site acompanha a preferência de movimento reduzido do sistema.
+Keep `revision` pinned to the commit reviewed. When changing it, verify file paths and line numbers against the node order in [Architecture.astro](src/components/Architecture.astro). For ChronoAir, also check the manual action in `views.py` and the percentage coordinates in [BoardExplorer.astro](src/components/BoardExplorer.astro) if the prototype photo changes.
 
-O servidor Astro verifica o cache dos repositórios públicos na inicialização e a cada 24 horas. O build faz a mesma verificação. Para atualizar imediatamente, use `npm run github`. A versão estática contém o retrato do último build. Nenhum visitante consulta a API do GitHub.
+Store photos and videos in [public/media](public/media/). The [PDF viewer](src/components/PdfViewer.astro) takes the original PDF and an ordered list of preview images. See [ChapterMedia.astro](src/components/ChapterMedia.astro) for the ReSource example.
 
-## Atualizar a carreira
+## Deployment
 
-Edite `src/content/career.ts`. Os exemplos comentados abaixo de `entries` estão prontos para copiar. Use `AAAA-MM` e escreva nomes comuns como texto simples. Campos traduzidos aceitam `{ pt: '...', en: '...' }`.
+The [CI workflow](.github/workflows/ci.yml) checks the application, runs tests, and validates the Docker build. An annotated release tag on the current `main` commit triggers the [production workflow](.github/workflows/deploy.yml).
 
-- **Troca de emprego.** Preencha o mês final do vínculo anterior em `end`. Adicione uma entrada `work` com empresa, cargo, início e `end: null`. O emprego aberto de início mais recente define o cargo da apresentação. Empregos paralelos podem continuar abertos.
-- **Mestrado.** Adicione uma entrada `education` com instituição, curso, início e `end: null`. A formação aparece junto do emprego. Ao concluir, informe o mês final e revise o resumo, se houver.
-- **Histórico.** Sem `end`, o evento é um marco pontual. O site ordena por início. O status é explícito, sem consulta ao relógio. Uma entrada com `end: null` aparece imediatamente como ativa.
-- **Conteúdo.** Use `technologies` para competências, `summary` para o resumo e `paragraphs` para relatos. Revise o tempo verbal ao encerrar um cargo. A função `skillGroups` concentra categorias e links. O bloco `identity` contém contatos, disponibilidade e caminhos de currículo.
-- **Currículos.** Os PDFs são documentos independentes. Substitua os dois arquivos em `public/cv` quando necessário. A alteração dos dados não reescreve os PDFs.
+1. GitHub Actions validates the tag, runs the checks again, and builds the static site.
+2. Docker packages `dist/` in an Nginx image and publishes it to GitHub Container Registry.
+3. The [deployment helper](scripts/deploy-release.sh) verifies the image digest and revision, checks the Nginx configuration, and updates the container on Oracle Cloud.
+4. Health checks and HTTPS probes verify both languages. If validation fails after promotion, the helper restores the previous configuration.
 
-Confira as duas versões em `/pt/` e `/en/` com `npm run dev`. Valide com `npm run check`, `npm test` e `npm run build`. A versão publicada só muda após uma nova implantação.
+Cloudflare proxies [hiel.dev](https://hiel.dev/) and redirects from `www` preserve the path and query. Each language has its own canonical URLs, alternate links, and sharing images. The [sitemap](https://hiel.dev/sitemap.xml) lists the home pages and case studies.
 
-## Estudos de caso e terminal
+## Documentation
 
-Os três estudos usam a rota `/[lang]/projetos/[slug]/`. Para revisar um deles, edite o arquivo correspondente em `src/content/projects/`. Os campos bilíngues seguem a ordem português e inglês. Cada decisão reúne os dois títulos, os dois textos e o caminho do arquivo no repositório.
+- [Branching and release process](docs/gitflow.md)
+- [Infrastructure, diagnostics, and rollback](infra/README.md)
+- [Automated tests](tests/)
 
-- Mantenha `revision` no commit analisado. Ao trocar a revisão, confira os caminhos e números de linha em `paths`, na ordem dos nós de `Architecture.astro`. No ChronoAir, confira também o caminho da ação manual em `views.py`.
-- A imagem de abertura vem de `public/media`. Os pontos do protótipo usam coordenadas percentuais sobre a foto em `BoardExplorer.astro`.
-- As bancadas são simulações locais. Elas não publicam mensagens, acionam equipamentos nem reservam doações reais. O laboratório do jogo usa uma aproximação didática da mira e da colisão.
-- Para testar o terminal, abra com Ctrl ou ⌘ + K e digite `help`. Experimente `cd chronoair`, `cd resource` e `cd jogo`. O histórico existe apenas em memória na página atual. `Ctrl + L` limpa a tela.
+---
+
+[Hiel Saraiva](https://hiel.dev/) · [LinkedIn](https://www.linkedin.com/in/hielsaraiva/) · [GitHub](https://github.com/HielSaraiva)
