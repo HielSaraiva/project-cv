@@ -11,6 +11,7 @@ export type { Entry, Locale } from "../lib/buildCareer.ts";
 export const identity = {
   firstName: "Hiel",
   lastName: "Saraiva",
+  email: "hielsaraiva11.hs@gmail.com",
   linkedin: "https://www.linkedin.com/in/hielsaraiva/",
   github: "https://github.com/HielSaraiva",
   resume: { pt: "/cv/Hiel-Saraiva-PT.pdf", en: "/cv/Hiel-Saraiva-EN.pdf" },
@@ -23,8 +24,8 @@ export const identity = {
     en: "I’m open to opportunities in backend, infrastructure, IoT and embedded systems.",
   },
   closing: {
-    pt: "Quero continuar desenvolvendo esse tipo de projeto. Por isso, busco oportunidades em backend, IoT, sistemas embarcados e infraestrutura. Para conversar sobre uma vaga ou um projeto, me encontre no LinkedIn ou no GitHub.",
-    en: "I want to keep building projects like these, so I’m looking for roles in backend, IoT, embedded systems and infrastructure. If you’d like to talk about a role or a project, you can find me on LinkedIn or GitHub.",
+    pt: "Quero continuar desenvolvendo esse tipo de projeto. Por isso, busco oportunidades em backend, IoT, sistemas embarcados e infraestrutura. Para conversar sobre uma vaga ou um projeto, entre em contato por e-mail ou pelo LinkedIn.",
+    en: "I want to keep building projects like these, so I’m looking for roles in backend, IoT, embedded systems and infrastructure. If you’d like to talk about a role or a project, send me an email or connect with me on LinkedIn.",
   },
   experienceTitle: {
     pt: "Da bancada ao trabalho",

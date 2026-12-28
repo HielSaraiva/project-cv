@@ -983,3 +983,12 @@ dialog::backdrop { background:#030a10cc; backdrop-filter:blur(6px); }
     :is(.theme-toggle,.project-link,.masthead-utilities a):hover svg {transform:translateY(-2px)}
   }
 }
+.endplate a[href^="mailto:"] {margin-right:auto}
+@media(max-width:1200px){
+  .endplate nav {column-gap:clamp(.65rem,3vw,1.6rem);row-gap:.25rem}
+  .endplate a[href^="mailto:"] {flex-basis:100%}
+}
+@media(max-width:360px){
+  .endplate nav {font-size:.9rem}
+  .endplate nav a {gap:.35rem}
+}
